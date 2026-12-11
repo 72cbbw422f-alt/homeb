@@ -33,24 +33,24 @@ jobs:
         run: xcodebuild -project HEMMA.xcodeproj -scheme HEMMA -sdk iphoneos -configuration Debug -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
       - name: Verify compiled app icon
         run: |
-          APP_PATH="build/DerivedData/Build/Products/Debug-iphoneos/HEMMA.app"
+          APP_PATH="build/DerivedData/Build/Products/Debug-iphoneos/HomeBoard.app"
           test -s "$APP_PATH/Assets.car"
           /usr/libexec/PlistBuddy -c "Print :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName" "$APP_PATH/Info.plist" | grep -Fx "AppIcon"
       - name: Verify embedded widget
         run: |
-          APP_PATH="build/DerivedData/Build/Products/Debug-iphoneos/HEMMA.app"
+          APP_PATH="build/DerivedData/Build/Products/Debug-iphoneos/HomeBoard.app"
           test -d "$APP_PATH/PlugIns/HEMMAWidget.appex"
           /usr/libexec/PlistBuddy -c "Print :NSExtension:NSExtensionPointIdentifier" "$APP_PATH/PlugIns/HEMMAWidget.appex/Info.plist" | grep -Fx "com.apple.widgetkit-extension"
       - name: Verify full-resolution launch screen
         run: |
-          APP_PATH="build/DerivedData/Build/Products/Debug-iphoneos/HEMMA.app"
+          APP_PATH="build/DerivedData/Build/Products/Debug-iphoneos/HomeBoard.app"
           test -d "$APP_PATH/LaunchScreen.storyboardc"
           /usr/libexec/PlistBuddy -c "Print :UILaunchStoryboardName" "$APP_PATH/Info.plist" | grep -Fx "LaunchScreen"
           /usr/libexec/PlistBuddy -c "Print :UIRequiresFullScreen" "$APP_PATH/Info.plist" | grep -Fx "true"
       - name: Package unsigned IPA
         run: |
           mkdir -p build/Payload
-          cp -R build/DerivedData/Build/Products/Debug-iphoneos/HEMMA.app build/Payload/
+          cp -R build/DerivedData/Build/Products/Debug-iphoneos/HomeBoard.app build/Payload/
           cd build
           /usr/bin/zip -qry HomeBoard-unsigned.ipa Payload
       - name: Upload unsigned IPA
