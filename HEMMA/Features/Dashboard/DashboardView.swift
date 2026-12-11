@@ -109,7 +109,7 @@ struct DashboardView: View {
 
     private var statusGrid: some View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-            statusCard(symbol: "lightbulb.fill", value: homeStore.isAuthorized ? "\(lightsOn)", title: "Lampor tända", detail: homeStore.isAuthorized ? "Av \(lights.count) lampor" : "Inväntar åtkomst", highlighted: true)
+            statusCard(symbol: "lightbulb.fill", value: homeStore.isAuthorized ? "\(lightsOn)" : "—", title: "Lampor tända", detail: homeStore.isAuthorized ? "Av \(lights.count) lampor" : "Inväntar åtkomst", highlighted: true)
             statusCard(symbol: "square.stack.3d.up.fill", value: homeStore.isAuthorized ? "\(activeAutomations.count)" : "—", title: "Automatiseringar", detail: "Aktiva")
             statusCard(symbol: "thermometer.medium", value: homeStore.isAuthorized ? temperatureText : "—", title: "Inomhus", detail: homeStore.temperatureReadings.first?.roomName ?? "Ingen temperaturdata")
             statusCard(symbol: "house.fill", value: homeStore.isAuthorized ? homeStore.homeHubStatus : "—", title: "Hemstatus", detail: homeStore.isAuthorized ? homeStore.homeHubName : "Ej ansluten")
