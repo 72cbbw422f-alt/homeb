@@ -176,6 +176,7 @@ private enum WidgetLightingError: LocalizedError {
         case .notFound(let name): return "Hittar ingen lampa eller inget rum med namnet \(name)."
         case .noLights(let name): return "Det finns inga lampor i rummet \(name)."
         case .unavailable(let name): return "\(name) kan inte nås eller saknar strömbrytare."
+        case .timedOut: return "Apple Hem svarade inte i tid. Försök igen."
         }
     }
 }
