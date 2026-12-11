@@ -35,7 +35,8 @@ jobs:
         run: |
           APP_PATH="build/DerivedData/Build/Products/Debug-iphoneos/HomeBoard.app"
           test -s "$APP_PATH/Assets.car"
-          /usr/libexec/PlistBuddy -c "Print :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName" "$APP_PATH/Info.plist" | grep -Fx "AppIcon"
+          test -s "$APP_PATH/AppIcon60x60@2x.png"
+          test -s "$APP_PATH/AppIcon76x76@2x~ipad.png"
       - name: Verify embedded widget
         run: |
           APP_PATH="build/DerivedData/Build/Products/Debug-iphoneos/HomeBoard.app"
