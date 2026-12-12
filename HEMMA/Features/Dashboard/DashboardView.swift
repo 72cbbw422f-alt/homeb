@@ -201,14 +201,14 @@ struct DashboardView: View {
 
     private func statusGrid(proxy: ScrollViewProxy) -> some View {
         HStack(spacing: 8) {
-            Button { withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo("rooms", anchor: .top) } } label: { compactStatusCard(symbol: "lightbulb.fill", value: homeStore.isAuthorized ? "\(lightsOn)" : "—", title: "Lampor") }.buttonStyle(.plain)
-            Button { withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo("automations", anchor: .top) } } label: { compactStatusCard(symbol: "square.stack.3d.up.fill", value: homeStore.isAuthorized ? "\(activeAutomations.count)" : "—", title: "Automationer") }.buttonStyle(.plain)
-            Button { homeStore.requestFreshLightingStates(); Task { await weatherService.refresh() } } label: { compactStatusCard(symbol: "thermometer.medium", value: homeStore.isAuthorized ? temperatureText : "—", title: homeStore.isAuthorized ? "Inne · \(temperatureSourceText)" : "Inomhus") }.buttonStyle(.plain)
-            NavigationLink { SettingsView() } label: { compactStatusCard(symbol: "house.fill", value: homeStore.isAuthorized ? homeStore.homeHubStatus : "—", title: "Hemstatus") }.buttonStyle(.plain)
+            Button { withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo("rooms", anchor: .top) } } label: { compactStatusCard(symbol: "lightbulb.fill", value: homeStore.isAuthorized ? "\(lightsOn)" : "—", title: "Lampor tända", highlighted: lightsOn > 0) }.buttonStyle(.plain)
+            Button { withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo("automations", anchor: .top) } } label: { compactStatusCard(symbol: "square.stack.3d.up.fill", value: homeStore.isAuthorized ? "\(activeAutomations.count)" : "—", title: "Automationer aktiva") }.buttonStyle(.plain)
+            Button { homeStore.requestFreshLightingStates(); Task { await weatherService.refresh() } } label: { compactStatusCard(symbol: "thermometer.medium", value: homeStore.isAuthorized ? temperatureText : "—", title: "Inomhus") }.buttonStyle(.plain)
+            NavigationLink { SettingsView() } label: { compactStatusCard(symbol: "house.fill", value: homeStore.isAuthorized ? homeStore.homeHubStatus : "—", title: "Allt ok") }.buttonStyle(.plain)
         }
     }
 
-    private func compactStatusCard(symbol: String, value: String, title: String) -> some View {
+    private func compactStatusCard(symbol: String, value: String, title: String, highlighted: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 7) {
             Image(systemName: symbol).font(.system(size: 17, weight: .semibold)).foregroundStyle(HEMMATheme.amber)
             Text(value).font(.system(size: 20, weight: .bold, design: .rounded).monospacedDigit()).foregroundStyle(HEMMATheme.warmWhite).lineLimit(1).minimumScaleFactor(0.65)
@@ -217,14 +217,14 @@ struct DashboardView: View {
         .frame(maxWidth: .infinity, minHeight: 88, alignment: .leading)
         .padding(.horizontal, 9).padding(.vertical, 9)
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .background(HEMMATheme.surface.opacity(0.30), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(HEMMATheme.surface.opacity(highlighted ? 0.43 : 0.25), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(LinearGradient(colors: [HEMMATheme.amber.opacity(0.15), .white.opacity(0.045), .clear], startPoint: .topLeading, endPoint: .bottomTrailing))
+                .fill(LinearGradient(colors: [highlighted ? Color.orange.opacity(0.25) : HEMMATheme.amber.opacity(0.11), .white.opacity(0.045), .clear], startPoint: .topLeading, endPoint: .bottomTrailing))
                 .allowsHitTesting(false)
         }
-        .overlay { RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.white.opacity(0.16), lineWidth: 1) }
-        .shadow(color: HEMMATheme.amber.opacity(0.11), radius: 18, y: 6)
+        .overlay { RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(highlighted ? HEMMATheme.amber.opacity(0.44) : .white.opacity(0.16), lineWidth: 1) }
+        .shadow(color: highlighted ? Color.orange.opacity(0.20) : HEMMATheme.amber.opacity(0.07), radius: highlighted ? 18 : 12, y: 6)
     }
     private func statusCard(symbol: String, value: String, title: String, detail: String, highlighted: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 7) {
