@@ -247,7 +247,7 @@ struct DashboardView: View {
             if rooms.isEmpty {
                 emptyCard(homeStore.isAuthorized ? "Inga rum hittades i Apple Hem." : "Anslut till Apple Hem för att visa rum.", symbol: "lightbulb")
             } else {
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
                     ForEach(rooms, id: \.uniqueIdentifier) { room in
                         roomCard(room)
                     }
@@ -263,31 +263,36 @@ struct DashboardView: View {
         return NavigationLink {
             RoomDetailView(room: room, store: homeStore)
         } label: {
-            HStack(spacing: 10) {
-                Image(systemName: "lightbulb.fill")
-                    .font(.system(size: 17, weight: .semibold))
+            VStack(spacing: 7) {
+                Image(systemName: roomSymbol(room.name))
+                    .font(.system(size: 21, weight: .medium))
                     .foregroundStyle(isOn ? HEMMATheme.amber : HEMMATheme.secondaryText)
-                    .frame(width: 38, height: 38)
-                    .background(isOn ? HEMMATheme.amber.opacity(0.13) : HEMMATheme.elevatedSurface, in: RoundedRectangle(cornerRadius: 12))
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(room.name)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(HEMMATheme.warmWhite)
-                        .lineLimit(1)
-                    Text(roomLights.isEmpty ? "Inga lampor" : "\(onCount) av \(roomLights.count) tända")
-                        .font(.caption2)
-                        .foregroundStyle(HEMMATheme.secondaryText)
-                }
-                Spacer(minLength: 0)
+                    .frame(height: 27)
+                Text(room.name)
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(HEMMATheme.warmWhite)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.72)
+                Text(roomLights.isEmpty ? "Inga lampor" : "\(onCount) tända")
+                    .font(.system(size: 9, weight: .medium))
+                    .foregroundStyle(HEMMATheme.secondaryText)
+                    .lineLimit(1)
             }
-            .padding(12)
-            .background(HEMMATheme.surface, in: RoundedRectangle(cornerRadius: 17, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 17, style: .continuous)
-                    .strokeBorder(isOn ? HEMMATheme.amber.opacity(0.14) : .white.opacity(0.035), lineWidth: 1)
-            }
+            .frame(maxWidth: .infinity, minHeight: 82)
+            .padding(.horizontal, 4)
+            .padding(.vertical, 10)
+            .background(isOn ? HEMMATheme.amber.opacity(0.09) : HEMMATheme.surface, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
         }
         .buttonStyle(.plain)
+    }
+
+    private func roomSymbol(_ name: String) -> String {
+        let key = name.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
+        if key.contains("kok") { return "fork.knife" }
+        if key.contains("sov") { return "bed.double.fill" }
+        if key.contains("vardag") { return "sofa.fill" }
+        if key.contains("ute") || key.contains("tradgard") { return "tree.fill" }
+        return "lightbulb.fill"
     }
 
     private func sectionHeading(_ title: String, count: Int) -> some View {
