@@ -41,7 +41,11 @@ struct DashboardView: View {
                     .frame(maxWidth: 700)
                     .frame(maxWidth: .infinity)
                 }
-                .background(HEMMATheme.background.ignoresSafeArea())
+                .background {
+                    TimelineView(.periodic(from: .now, by: 60)) { context in
+                        atmosphericBackground(for: context.date)
+                    }
+                }
                 .toolbar(.hidden, for: .navigationBar)
                 .refreshable {
                     homeStore.refresh()
@@ -49,8 +53,42 @@ struct DashboardView: View {
                 }
             }
         }
-        .background(HEMMATheme.background.ignoresSafeArea())
+        .background {
+            TimelineView(.periodic(from: .now, by: 60)) { context in
+                atmosphericBackground(for: context.date)
+            }
+        }
         .task { await weatherService.refresh() }
+    }
+
+
+    @ViewBuilder
+    private func atmosphericBackground(for date: Date) -> some View {
+        let phase: HemmaWeatherService.DayPhase
+        if let weather = weatherService.snapshot {
+            phase = HemmaWeatherService.dayPhase(at: date, sunrise: weather.sunrise, sunset: weather.sunset)
+        } else {
+            let hour = Calendar.current.component(.hour, from: date)
+            phase = hour < 6 || hour >= 21 ? .night : (hour < 10 ? .morning : (hour < 17 ? .day : .evening))
+        }
+        let colors: [Color]
+        switch phase {
+        case .morning:
+            colors = [Color(red: 0.19, green: 0.20, blue: 0.34), Color(red: 0.72, green: 0.39, blue: 0.30).opacity(0.72), HEMMATheme.background]
+        case .day:
+            colors = [Color(red: 0.15, green: 0.29, blue: 0.48), Color(red: 0.20, green: 0.38, blue: 0.54).opacity(0.62), HEMMATheme.background]
+        case .evening:
+            colors = [Color(red: 0.22, green: 0.16, blue: 0.32), Color(red: 0.86, green: 0.36, blue: 0.20).opacity(0.78), Color(red: 0.12, green: 0.16, blue: 0.29)]
+        case .night:
+            colors = [Color(red: 0.025, green: 0.045, blue: 0.105), Color(red: 0.07, green: 0.10, blue: 0.20), HEMMATheme.background]
+        }
+        ZStack {
+            LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
+            RadialGradient(colors: [HEMMATheme.amber.opacity(phase == .evening || phase == .morning ? 0.19 : 0.07), .clear], center: .topTrailing, startRadius: 12, endRadius: 390)
+            LinearGradient(colors: [.clear, HEMMATheme.background.opacity(0.48)], startPoint: .center, endPoint: .bottom)
+        }
+        .ignoresSafeArea()
+        .animation(.easeInOut(duration: 1.4), value: Calendar.current.component(.hour, from: date))
     }
 
     private var header: some View {
@@ -86,23 +124,26 @@ struct DashboardView: View {
                     .foregroundStyle(HEMMATheme.amber)
                 if let weather = weatherService.snapshot {
                     Text(String(format: "%.0f°", weather.temperature))
+                        .font(.system(size: 16, weight: .bold, design: .rounded))
                         .foregroundStyle(HEMMATheme.warmWhite)
                     Text(weather.description)
-                        .foregroundStyle(HEMMATheme.secondaryText)
+                        .foregroundStyle(HEMMATheme.warmWhite.opacity(0.82))
                     Text("·")
                         .foregroundStyle(HEMMATheme.secondaryText)
-                    Image(systemName: "wind")
+                    Image(systemName: "sunset.fill")
+                        .foregroundStyle(HEMMATheme.amber)
+                    Text("Solnedgång")
                         .foregroundStyle(HEMMATheme.secondaryText)
-                    Text(String(format: "%.0f m/s", weather.windSpeed))
-                        .foregroundStyle(HEMMATheme.secondaryText)
+                    Text(weather.sunset.formatted(date: .omitted, time: .shortened))
+                        .foregroundStyle(HEMMATheme.warmWhite)
                 } else {
                     Text(weatherService.isLoading ? "Hämtar väder…" : "Väder ej tillgängligt")
-                        .foregroundStyle(HEMMATheme.secondaryText)
+                        .foregroundStyle(HEMMATheme.warmWhite.opacity(0.78))
                 }
                 Spacer(minLength: 0)
             }
             .font(.caption.weight(.medium))
-            .padding(.top, 3)
+            .padding(.top, 7)
         }
     }
 
@@ -123,8 +164,11 @@ struct DashboardView: View {
         }
         .frame(maxWidth: .infinity, minHeight: 91, alignment: .leading)
         .padding(.horizontal, 9).padding(.vertical, 11)
-        .background(HEMMATheme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay { RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.white.opacity(0.045), lineWidth: 1) }
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(HEMMATheme.surface.opacity(0.38), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: 16, style: .continuous).fill(LinearGradient(colors: [HEMMATheme.amber.opacity(0.10), .white.opacity(0.025), .clear], startPoint: .topLeading, endPoint: .bottomTrailing)).allowsHitTesting(false) }
+        .overlay { RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.white.opacity(0.12), lineWidth: 1) }
+        .shadow(color: HEMMATheme.amber.opacity(0.07), radius: 16, y: 5)
     }
     private func statusCard(symbol: String, value: String, title: String, detail: String, highlighted: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 7) {
@@ -236,7 +280,9 @@ struct DashboardView: View {
                     }
                 }
                 .padding(.horizontal, 14)
-                .background(HEMMATheme.surface, in: RoundedRectangle(cornerRadius: 19, style: .continuous))
+                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 19, style: .continuous))
+                .overlay { RoundedRectangle(cornerRadius: 19, style: .continuous).strokeBorder(.white.opacity(0.11), lineWidth: 1) }
+                .shadow(color: HEMMATheme.amber.opacity(0.045), radius: 15, y: 5)
             }
         }
     }
@@ -281,7 +327,10 @@ struct DashboardView: View {
             .frame(maxWidth: .infinity, minHeight: 82)
             .padding(.horizontal, 4)
             .padding(.vertical, 10)
-            .background(isOn ? HEMMATheme.amber.opacity(0.09) : HEMMATheme.surface, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+            .overlay { RoundedRectangle(cornerRadius: 15, style: .continuous).fill(isOn ? HEMMATheme.amber.opacity(0.13) : .white.opacity(0.025)) }
+            .overlay { RoundedRectangle(cornerRadius: 15, style: .continuous).strokeBorder(isOn ? HEMMATheme.amber.opacity(0.24) : .white.opacity(0.09), lineWidth: 1) }
+            .shadow(color: isOn ? HEMMATheme.amber.opacity(0.12) : .black.opacity(0.10), radius: 13, y: 4)
         }
         .buttonStyle(.plain)
     }
