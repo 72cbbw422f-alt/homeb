@@ -68,58 +68,54 @@ struct DashboardView: View {
 
 
     private func atmosphericBackground(for date: Date) -> some View {
-        let phase: HemmaWeatherService.DayPhase
         let solar = HemmaWeatherService.solarEvents(for: date, latitude: 61.728, longitude: 17.105)
-        phase = HemmaWeatherService.dayPhase(at: date, sunrise: solar.sunrise, sunset: solar.sunset)
-        let colors: [Color]
+        let phase = HemmaWeatherService.dayPhase(at: date, sunrise: solar.sunrise, sunset: solar.sunset)
+        let tint: Color
+        let imageOpacity: Double
         switch phase {
         case .morning:
-            colors = [Color(red: 0.19, green: 0.20, blue: 0.34), Color(red: 0.72, green: 0.39, blue: 0.30).opacity(0.72), HEMMATheme.background]
+            tint = Color(red: 0.72, green: 0.39, blue: 0.34)
+            imageOpacity = 0.78
         case .day:
-            colors = [Color(red: 0.15, green: 0.29, blue: 0.48), Color(red: 0.20, green: 0.38, blue: 0.54).opacity(0.62), HEMMATheme.background]
+            tint = Color(red: 0.25, green: 0.43, blue: 0.62)
+            imageOpacity = 0.48
         case .evening:
-            colors = [Color(red: 0.22, green: 0.16, blue: 0.32), Color(red: 0.86, green: 0.36, blue: 0.20).opacity(0.78), Color(red: 0.12, green: 0.16, blue: 0.29)]
+            tint = Color(red: 0.70, green: 0.30, blue: 0.20)
+            imageOpacity = 0.94
         case .night:
-            colors = [Color(red: 0.025, green: 0.045, blue: 0.105), Color(red: 0.07, green: 0.10, blue: 0.20), HEMMATheme.background]
+            tint = Color(red: 0.025, green: 0.045, blue: 0.105)
+            imageOpacity = 0.34
         }
-        let horizon = phase == .evening || phase == .morning
+
         return GeometryReader { geometry in
             ZStack {
+                HEMMATheme.background
+
+                Image("DuskBackground")
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: geometry.size.width, height: geometry.size.height * 0.76, alignment: .center)
+                    .clipped()
+                    .frame(maxHeight: .infinity, alignment: .top)
+                    .opacity(imageOpacity)
+
                 LinearGradient(
-                    colors: horizon
-                        ? [Color(red: 0.20, green: 0.17, blue: 0.31), Color(red: 0.57, green: 0.29, blue: 0.30).opacity(0.92), Color(red: 0.12, green: 0.17, blue: 0.27), HEMMATheme.background]
-                        : colors,
+                    colors: [tint.opacity(phase == .evening || phase == .morning ? 0.22 : 0.12), .clear, HEMMATheme.background.opacity(0.52), HEMMATheme.background],
                     startPoint: .top,
                     endPoint: .bottom
                 )
-                RadialGradient(
-                    colors: [Color(red: 1.0, green: 0.57, blue: 0.28).opacity(horizon ? 0.62 : 0.10), Color(red: 0.95, green: 0.36, blue: 0.20).opacity(horizon ? 0.20 : 0), .clear],
-                    center: UnitPoint(x: 0.80, y: 0.265),
-                    startRadius: 3,
-                    endRadius: geometry.size.width * 0.64
-                )
-                Circle()
-                    .fill(RadialGradient(colors: [Color(red: 1.0, green: 0.68, blue: 0.39).opacity(horizon ? 0.34 : 0), .clear], center: .center, startRadius: 2, endRadius: geometry.size.width * 0.18))
-                    .frame(width: geometry.size.width * 0.42, height: geometry.size.width * 0.42)
-                    .position(x: geometry.size.width * 0.80, y: geometry.size.height * 0.265)
-                    .blur(radius: 7)
-                // Keep the horizon atmospheric and photographic in character.
-                // Do not draw repeated triangular tree glyphs: they read as bars
-                // behind the cards and are visibly unlike the approved reference.
-                Ellipse()
-                    .fill(Color(red: 0.96, green: 0.43, blue: 0.24).opacity(horizon ? 0.13 : 0.025))
-                    .frame(width: geometry.size.width * 1.25, height: geometry.size.height * 0.12)
-                    .position(x: geometry.size.width * 0.74, y: geometry.size.height * 0.34)
-                    .blur(radius: 34)
+
                 LinearGradient(
-                    colors: [.clear, HEMMATheme.background.opacity(0.48), HEMMATheme.background.opacity(0.96)],
-                    startPoint: .center,
+                    colors: [.clear, HEMMATheme.background.opacity(0.22)],
+                    startPoint: .top,
                     endPoint: .bottom
                 )
             }
+            .frame(width: geometry.size.width, height: geometry.size.height)
+            .clipped()
             .animation(.easeInOut(duration: 1.4), value: Calendar.current.component(.hour, from: date))
+            .ignoresSafeArea()
         }
-
     }
 
     private var header: some View {
