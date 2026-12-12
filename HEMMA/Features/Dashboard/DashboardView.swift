@@ -62,7 +62,6 @@ struct DashboardView: View {
     }
 
 
-    @ViewBuilder
     private func atmosphericBackground(for date: Date) -> some View {
         let phase: HemmaWeatherService.DayPhase
         if let weather = weatherService.snapshot {
