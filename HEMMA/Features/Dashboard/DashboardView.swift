@@ -25,7 +25,7 @@ struct DashboardView: View {
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 22) {
                         header
-                        statusGrid
+                        statusGrid(proxy: proxy)
                         heroControl(proxy: proxy)
                         automationsSection
                             .id("automations")
@@ -138,10 +138,10 @@ struct DashboardView: View {
         }
     }
 
-    private var statusGrid: some View {
+    private func statusGrid(proxy: ScrollViewProxy) -> some View {
         HStack(spacing: 8) {
-            Button { withAnimation(.easeInOut(duration: 0.25)) { } } label: { compactStatusCard(symbol: "lightbulb.fill", value: homeStore.isAuthorized ? "\(lightsOn)" : "—", title: "Lampor") }.buttonStyle(.plain)
-            Button { withAnimation(.easeInOut(duration: 0.25)) { } } label: { compactStatusCard(symbol: "square.stack.3d.up.fill", value: homeStore.isAuthorized ? "\(activeAutomations.count)" : "—", title: "Automationer") }.buttonStyle(.plain)
+            Button { withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo("rooms", anchor: .top) } } label: { compactStatusCard(symbol: "lightbulb.fill", value: homeStore.isAuthorized ? "\(lightsOn)" : "—", title: "Lampor") }.buttonStyle(.plain)
+            Button { withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo("automations", anchor: .top) } } label: { compactStatusCard(symbol: "square.stack.3d.up.fill", value: homeStore.isAuthorized ? "\(activeAutomations.count)" : "—", title: "Automationer") }.buttonStyle(.plain)
             Button { homeStore.requestFreshLightingStates(); Task { await weatherService.refresh() } } label: { compactStatusCard(symbol: "thermometer.medium", value: homeStore.isAuthorized ? temperatureText : "—", title: "Inomhus") }.buttonStyle(.plain)
             NavigationLink { SettingsView() } label: { compactStatusCard(symbol: "house.fill", value: homeStore.isAuthorized ? homeStore.homeHubStatus : "—", title: "Hemstatus") }.buttonStyle(.plain)
         }
