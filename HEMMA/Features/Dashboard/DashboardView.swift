@@ -58,11 +58,6 @@ struct DashboardView: View {
                 }
             }
         }
-        .background {
-            TimelineView(.periodic(from: .now, by: 60)) { context in
-                atmosphericBackground(for: context.date)
-            }
-        }
         .task { await weatherService.refresh() }
     }
 
@@ -181,12 +176,12 @@ struct DashboardView: View {
 
     private func compactStatusCard(symbol: String, value: String, title: String, highlighted: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 7) {
-            Image(systemName: symbol).font(.system(size: 18, weight: .semibold)).foregroundStyle(HEMMATheme.amber)
-            Text(value).font(.system(size: 20, weight: .bold, design: .rounded).monospacedDigit()).foregroundStyle(HEMMATheme.warmWhite).lineLimit(1).minimumScaleFactor(0.65)
+            Image(systemName: symbol).font(.system(size: 17, weight: .semibold)).foregroundStyle(HEMMATheme.amber)
+            Text(value).font(.system(size: 19, weight: .bold, design: .rounded).monospacedDigit()).foregroundStyle(HEMMATheme.warmWhite).lineLimit(1).minimumScaleFactor(0.65)
             Text(title).font(.system(size: 9, weight: .semibold)).foregroundStyle(HEMMATheme.secondaryText).lineLimit(1).minimumScaleFactor(0.7)
         }
-        .frame(maxWidth: .infinity, minHeight: 88, alignment: .leading)
-        .padding(.horizontal, 9).padding(.vertical, 9)
+        .frame(maxWidth: .infinity, minHeight: 78, alignment: .leading)
+        .padding(.horizontal, 8).padding(.vertical, 7)
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .background(HEMMATheme.surface.opacity(highlighted ? 0.43 : 0.25), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay {
@@ -277,7 +272,7 @@ struct DashboardView: View {
     private func dashboardActionLabel(_ title: String, symbol: String) -> some View {
         VStack(spacing: 7) {
             Image(systemName: symbol).font(.system(size: 20, weight: .medium)).foregroundStyle(HEMMATheme.warmWhite)
-                .frame(width: 54, height: 54).background(.ultraThinMaterial, in: Circle()).overlay(Circle().fill(.white.opacity(0.045))).overlay(Circle().strokeBorder(.white.opacity(0.16), lineWidth: 1)).shadow(color: HEMMATheme.amber.opacity(0.08), radius: 12, y: 4)
+                .frame(width: 48, height: 48).background(.ultraThinMaterial, in: Circle()).overlay(Circle().fill(.white.opacity(0.045))).overlay(Circle().strokeBorder(.white.opacity(0.16), lineWidth: 1)).shadow(color: HEMMATheme.amber.opacity(0.08), radius: 12, y: 4)
             Text(title).font(.system(size: 10, weight: .semibold)).foregroundStyle(HEMMATheme.warmWhite).lineLimit(1).minimumScaleFactor(0.72)
         }.frame(maxWidth: .infinity)
     }
