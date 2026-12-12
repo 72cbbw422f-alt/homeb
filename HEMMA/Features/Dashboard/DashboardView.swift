@@ -189,13 +189,17 @@ struct DashboardView: View {
             Text(value).font(.system(size: 20, weight: .bold, design: .rounded).monospacedDigit()).foregroundStyle(HEMMATheme.warmWhite).lineLimit(1).minimumScaleFactor(0.65)
             Text(title).font(.system(size: 9, weight: .semibold)).foregroundStyle(HEMMATheme.secondaryText).lineLimit(1).minimumScaleFactor(0.7)
         }
-        .frame(maxWidth: .infinity, minHeight: 91, alignment: .leading)
-        .padding(.horizontal, 9).padding(.vertical, 11)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .background(HEMMATheme.surface.opacity(0.38), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay { RoundedRectangle(cornerRadius: 16, style: .continuous).fill(LinearGradient(colors: [HEMMATheme.amber.opacity(0.10), .white.opacity(0.025), .clear], startPoint: .topLeading, endPoint: .bottomTrailing)).allowsHitTesting(false) }
-        .overlay { RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.white.opacity(0.12), lineWidth: 1) }
-        .shadow(color: HEMMATheme.amber.opacity(0.07), radius: 16, y: 5)
+        .frame(maxWidth: .infinity, minHeight: 104, alignment: .leading)
+        .padding(.horizontal, 10).padding(.vertical, 12)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(HEMMATheme.surface.opacity(0.30), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(LinearGradient(colors: [HEMMATheme.amber.opacity(0.15), .white.opacity(0.045), .clear], startPoint: .topLeading, endPoint: .bottomTrailing))
+                .allowsHitTesting(false)
+        }
+        .overlay { RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.white.opacity(0.16), lineWidth: 1) }
+        .shadow(color: HEMMATheme.amber.opacity(0.11), radius: 18, y: 6)
     }
     private func statusCard(symbol: String, value: String, title: String, detail: String, highlighted: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 7) {
