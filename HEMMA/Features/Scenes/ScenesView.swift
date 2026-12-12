@@ -3,61 +3,70 @@ import HomeKit
 
 struct ScenesView: View {
     @EnvironmentObject private var store: HomeKitStore
+    var usesNavigationStack: Bool = true
     @State private var showingAutomations = false
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
     var body: some View {
-        NavigationStack {
-            ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 22) {
-                    VStack(alignment: .leading, spacing: 7) {
-                        Text(showingAutomations ? "SMARTA REGLER I DITT HEM" : "STÄMNING MED ETT TRYCK")
-                            .font(.caption.weight(.bold))
-                            .tracking(1.5)
-                            .foregroundStyle(HEMMATheme.amber)
-                        Text(showingAutomations ? "Automatiseringar" : "Scener")
-                            .font(.system(size: 36, weight: .bold, design: .rounded))
-                            .foregroundStyle(HEMMATheme.warmWhite)
-                        Text(showingAutomations ? "Se och styr reglerna som får hemmet att sköta sig självt." : "Låt ljuset sätta känslan i hemmet.")
-                            .font(.subheadline)
-                            .foregroundStyle(HEMMATheme.secondaryText)
-                    }
-
-                    Picker("Visa", selection: $showingAutomations) {
-                        Text("Scener").tag(false)
-                        Text("Automatiseringar").tag(true)
-                    }
-                    .pickerStyle(.segmented)
-
-                    if store.isLoading {
-                        message("Ansluter till Apple Hem", detail: "Hämtar dina scener och automatiseringar.")
-                    } else if !store.isAuthorized {
-                        message("Åtkomst till Apple Hem saknas", detail: "Tillåt HomeBoard att komma åt ditt hem i iPhone-inställningarna och försök igen.")
-                    } else if showingAutomations {
-                        automationsContent
-                    } else {
-                        scenesContent
-                    }
-
-                    if let error = store.errorMessage {
-                        Label(error, systemImage: "exclamationmark.circle.fill")
-                            .font(.footnote)
-                            .foregroundStyle(.orange)
-                            .padding(14)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(HEMMATheme.surface, in: RoundedRectangle(cornerRadius: 16))
-                    }
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, 16)
-                .padding(.bottom, 34)
-                .frame(maxWidth: 760)
-                .frame(maxWidth: .infinity)
+        Group {
+            if usesNavigationStack {
+                NavigationStack { pageContent }
+            } else {
+                pageContent
             }
-            .background(HEMMATheme.background.ignoresSafeArea())
-            .toolbar(.hidden, for: .navigationBar)
         }
         .background(HEMMATheme.background.ignoresSafeArea())
+    }
+
+    private var pageContent: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 22) {
+                VStack(alignment: .leading, spacing: 7) {
+                    Text(showingAutomations ? "SMARTA REGLER I DITT HEM" : "STÄMNING MED ETT TRYCK")
+                        .font(.caption.weight(.bold))
+                        .tracking(1.5)
+                        .foregroundStyle(HEMMATheme.amber)
+                    Text(showingAutomations ? "Automatiseringar" : "Scener")
+                        .font(.system(size: 36, weight: .bold, design: .rounded))
+                        .foregroundStyle(HEMMATheme.warmWhite)
+                    Text(showingAutomations ? "Se och styr reglerna som får hemmet att sköta sig självt." : "Låt ljuset sätta känslan i hemmet.")
+                        .font(.subheadline)
+                        .foregroundStyle(HEMMATheme.secondaryText)
+                }
+
+                Picker("Visa", selection: $showingAutomations) {
+                    Text("Scener").tag(false)
+                    Text("Automatiseringar").tag(true)
+                }
+                .pickerStyle(.segmented)
+
+                if store.isLoading {
+                    message("Ansluter till Apple Hem", detail: "Hämtar dina scener och automatiseringar.")
+                } else if !store.isAuthorized {
+                    message("Åtkomst till Apple Hem saknas", detail: "Tillåt HomeBoard att komma åt ditt hem i iPhone-inställningarna och försök igen.")
+                } else if showingAutomations {
+                    automationsContent
+                } else {
+                    scenesContent
+                }
+
+                if let error = store.errorMessage {
+                    Label(error, systemImage: "exclamationmark.circle.fill")
+                        .font(.footnote)
+                        .foregroundStyle(.orange)
+                        .padding(14)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(HEMMATheme.surface, in: RoundedRectangle(cornerRadius: 16))
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 16)
+            .padding(.bottom, 34)
+            .frame(maxWidth: 760)
+            .frame(maxWidth: .infinity)
+        }
+        .background(HEMMATheme.background.ignoresSafeArea())
+        .toolbar(.hidden, for: .navigationBar)
     }
 
     @ViewBuilder
