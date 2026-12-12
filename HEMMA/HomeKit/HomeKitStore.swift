@@ -29,6 +29,7 @@ final class HomeKitStore: NSObject, ObservableObject, HMHomeManagerDelegate, HMA
         homes.flatMap(\.accessories).forEach { accessory in
             accessory.delegate = self
             enableLightingStatusUpdates(for: accessory)
+            enableTemperatureStatusUpdates(for: accessory)
         }
         pruneDeletedFavoriteRooms()
         isAuthorized = manager.authorizationStatus.contains(.authorized)
@@ -60,12 +61,27 @@ final class HomeKitStore: NSObject, ObservableObject, HMHomeManagerDelegate, HMA
         homes.flatMap(\.accessories).forEach { accessory in
             accessory.delegate = self
             enableLightingStatusUpdates(for: accessory)
+            enableTemperatureStatusUpdates(for: accessory)
         }
         pruneDeletedFavoriteRooms()
         isAuthorized = manager.authorizationStatus.contains(.authorized)
         errorMessage = isAuthorized ? nil : "HomeBoard saknar behörighet till Apple Hem. Kontrollera appens integritetsinställningar."
         persistWidgetLightingStates()
         revision += 1
+    }
+
+    /// Subscribe to HomeKit temperature changes and request an initial reading.
+    private func enableTemperatureStatusUpdates(for accessory: HMAccessory) {
+        let characteristics = accessory.services
+            .filter { $0.serviceType == HMServiceTypeTemperatureSensor }
+            .flatMap { $0.characteristics }
+            .filter { $0.characteristicType == HMCharacteristicTypeCurrentTemperature }
+        for characteristic in characteristics {
+            characteristic.enableNotification(true) { _ in }
+            characteristic.readValue { [weak self] _ in
+                Task { @MainActor in self?.revision += 1 }
+            }
+        }
     }
 
     /// Subscribe to HomeKit On-characteristic changes so external automations
@@ -172,6 +188,7 @@ final class HomeKitStore: NSObject, ObservableObject, HMHomeManagerDelegate, HMA
         homes.flatMap(\.accessories).forEach { accessory in
             accessory.delegate = self
             enableLightingStatusUpdates(for: accessory)
+            enableTemperatureStatusUpdates(for: accessory)
         }
         isAuthorized = manager.authorizationStatus.contains(.authorized)
         isLoading = false
@@ -187,13 +204,19 @@ final class HomeKitStore: NSObject, ObservableObject, HMHomeManagerDelegate, HMA
             .flatMap { $0.accessories }
             .filter(isLight)
             .compactMap(powerCharacteristic(for:))
-        guard !characteristics.isEmpty else {
+        let temperatureCharacteristics = homes
+            .flatMap { $0.accessories }
+            .flatMap { $0.services }
+            .filter { $0.serviceType == HMServiceTypeTemperatureSensor }
+            .flatMap { $0.characteristics }
+            .filter { $0.characteristicType == HMCharacteristicTypeCurrentTemperature }
+        guard !characteristics.isEmpty || !temperatureCharacteristics.isEmpty else {
             persistWidgetLightingStates()
             return
         }
 
         let group = DispatchGroup()
-        for characteristic in characteristics {
+        for characteristic in characteristics + temperatureCharacteristics {
             group.enter()
             characteristic.readValue { _ in group.leave() }
         }
