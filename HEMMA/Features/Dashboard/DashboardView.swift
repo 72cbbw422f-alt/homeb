@@ -337,16 +337,20 @@ struct DashboardView: View {
                 emptyCard(homeStore.isAuthorized ? "Inga lampor hittades i Apple Hem." : "Anslut till Apple Hem för att visa lampor.", symbol: "lightbulb")
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 11) {
+                    HStack(spacing: 12) {
                         ForEach(lights, id: \.uniqueIdentifier) { accessory in
                             lightCarouselCard(accessory)
+                                .id(accessory.uniqueIdentifier)
                         }
                     }
-                    .padding(.vertical, 5)
-                    .padding(.horizontal, 1)
+                    .scrollTargetLayout()
+                    .padding(.vertical, 7)
+                    .padding(.horizontal, 2)
                 }
+                .scrollTargetBehavior(.viewAligned)
                 .scrollClipDisabled()
-                .contentMargins(.trailing, 2)
+                .contentMargins(.trailing, 18)
+                .accessibilityLabel("Lampor just nu. Svep åt sidan för att visa alla lampor.")
             }
         }
     }
