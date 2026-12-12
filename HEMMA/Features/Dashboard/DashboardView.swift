@@ -81,7 +81,7 @@ struct DashboardView: View {
         case .night:
             colors = [Color(red: 0.025, green: 0.045, blue: 0.105), Color(red: 0.07, green: 0.10, blue: 0.20), HEMMATheme.background]
         }
-        ZStack {
+        return ZStack {
             LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
             RadialGradient(colors: [HEMMATheme.amber.opacity(phase == .evening || phase == .morning ? 0.19 : 0.07), .clear], center: .topTrailing, startRadius: 12, endRadius: 390)
             LinearGradient(colors: [.clear, HEMMATheme.background.opacity(0.48)], startPoint: .center, endPoint: .bottom)
