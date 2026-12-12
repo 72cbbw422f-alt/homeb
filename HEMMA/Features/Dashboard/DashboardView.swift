@@ -93,11 +93,16 @@ struct DashboardView: View {
                     endPoint: .bottom
                 )
                 RadialGradient(
-                    colors: [Color(red: 1.0, green: 0.48, blue: 0.22).opacity(horizon ? 0.38 : 0.10), .clear],
-                    center: UnitPoint(x: 0.82, y: 0.23),
-                    startRadius: 4,
-                    endRadius: geometry.size.width * 0.9
+                    colors: [Color(red: 1.0, green: 0.57, blue: 0.28).opacity(horizon ? 0.62 : 0.10), Color(red: 0.95, green: 0.36, blue: 0.20).opacity(horizon ? 0.20 : 0), .clear],
+                    center: UnitPoint(x: 0.80, y: 0.265),
+                    startRadius: 3,
+                    endRadius: geometry.size.width * 0.64
                 )
+                Circle()
+                    .fill(RadialGradient(colors: [Color(red: 1.0, green: 0.68, blue: 0.39).opacity(horizon ? 0.34 : 0), .clear], center: .center, startRadius: 2, endRadius: geometry.size.width * 0.18))
+                    .frame(width: geometry.size.width * 0.42, height: geometry.size.width * 0.42)
+                    .position(x: geometry.size.width * 0.80, y: geometry.size.height * 0.265)
+                    .blur(radius: 7)
                 Canvas { context, size in
                     var farRidge = Path()
                     farRidge.move(to: CGPoint(x: 0, y: size.height * 0.27))
@@ -113,7 +118,23 @@ struct DashboardView: View {
                     nearRidge.addLine(to: CGPoint(x: size.width, y: size.height * 0.56))
                     nearRidge.addLine(to: CGPoint(x: 0, y: size.height * 0.56))
                     nearRidge.closeSubpath()
-                    context.fill(nearRidge, with: .color(Color(red: 0.025, green: 0.055, blue: 0.10).opacity(horizon ? 0.54 : 0.24)))
+                    context.fill(nearRidge, with: .color(Color(red: 0.025, green: 0.055, blue: 0.10).opacity(horizon ? 0.78 : 0.30)))
+
+                    // Layered evergreen silhouettes create the visible tree-line
+                    // from the approved dusk reference instead of a flat gradient.
+                    let treeLine = size.height * 0.355
+                    for index in 0..<34 {
+                        let x = CGFloat(index) * size.width / 33
+                        let wave = CGFloat((index * 17) % 13) / 100
+                        let height = size.height * (0.035 + wave)
+                        let width = max(5, size.width * 0.018)
+                        var tree = Path()
+                        tree.move(to: CGPoint(x: x, y: treeLine + height))
+                        tree.addLine(to: CGPoint(x: x + width * 0.5, y: treeLine - height * 0.72))
+                        tree.addLine(to: CGPoint(x: x + width, y: treeLine + height))
+                        tree.closeSubpath()
+                        context.fill(tree, with: .color(Color(red: 0.018, green: 0.035, blue: 0.075).opacity(horizon ? 0.88 : 0.30)))
+                    }
                 }
                 LinearGradient(
                     colors: [.clear, HEMMATheme.background.opacity(0.48), HEMMATheme.background.opacity(0.96)],
@@ -193,8 +214,8 @@ struct DashboardView: View {
             Text(value).font(.system(size: 20, weight: .bold, design: .rounded).monospacedDigit()).foregroundStyle(HEMMATheme.warmWhite).lineLimit(1).minimumScaleFactor(0.65)
             Text(title).font(.system(size: 9, weight: .semibold)).foregroundStyle(HEMMATheme.secondaryText).lineLimit(1).minimumScaleFactor(0.7)
         }
-        .frame(maxWidth: .infinity, minHeight: 104, alignment: .leading)
-        .padding(.horizontal, 10).padding(.vertical, 12)
+        .frame(maxWidth: .infinity, minHeight: 88, alignment: .leading)
+        .padding(.horizontal, 9).padding(.vertical, 9)
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .background(HEMMATheme.surface.opacity(0.30), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay {
@@ -245,25 +266,30 @@ struct DashboardView: View {
                 homeStore.setAllLights(homeStore.allLightsAreOn != true)
             } label: {
                 ZStack {
-                    Circle().stroke(HEMMATheme.elevatedSurface, lineWidth: 8)
-                    Circle().fill(RadialGradient(colors: [HEMMATheme.amber.opacity(0.16), .clear], center: .center, startRadius: 38, endRadius: 94))
-                    Circle().trim(from: 0, to: lights.isEmpty ? 0 : CGFloat(lightsOn) / CGFloat(lights.count))
-                        .stroke(AngularGradient(colors: [Color.orange, Color(red: 1.0, green: 0.78, blue: 0.28), HEMMATheme.amber, Color.orange], center: .center), style: StrokeStyle(lineWidth: 9, lineCap: .round))
+                    Circle().stroke(.white.opacity(0.075), lineWidth: 10)
+                    Circle().fill(.ultraThinMaterial).opacity(0.58)
+                    Circle().fill(RadialGradient(colors: [HEMMATheme.amber.opacity(0.12), .white.opacity(0.025), .clear], center: .center, startRadius: 28, endRadius: 92))
+                    // The reference uses a short, luminous accent arc—not a full
+                    // completion ring tied to the number of lights currently on.
+                    Circle().trim(from: 0.025, to: 0.385)
+                        .stroke(AngularGradient(colors: [Color(red: 1.0, green: 0.62, blue: 0.19), Color(red: 1.0, green: 0.82, blue: 0.39), Color(red: 1.0, green: 0.48, blue: 0.12)], center: .center), style: StrokeStyle(lineWidth: 8, lineCap: .round))
                         .rotationEffect(.degrees(-90))
-                        .shadow(color: Color.orange.opacity(0.95), radius: 5)
-                        .shadow(color: HEMMATheme.amber.opacity(0.75), radius: 15)
-                        .overlay {
-                            Circle().trim(from: 0, to: lights.isEmpty ? 0 : CGFloat(lightsOn) / CGFloat(lights.count))
-                                .stroke(Color.orange.opacity(0.55), style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                                .rotationEffect(.degrees(-90))
-                                .blur(radius: 8)
-                        }
+                        .shadow(color: Color.orange.opacity(0.85), radius: 5)
+                        .shadow(color: Color.orange.opacity(0.52), radius: 13)
+                    Circle().trim(from: 0.025, to: 0.385)
+                        .stroke(Color.orange.opacity(0.42), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                        .blur(radius: 7)
                     VStack(spacing: 5) {
                         Image(systemName: "house.fill").font(.system(size: 31, weight: .medium)).foregroundStyle(HEMMATheme.amber)
                         Text("Hemmet").font(.system(size: 15, weight: .bold, design: .rounded)).foregroundStyle(HEMMATheme.warmWhite)
                         Text(homeStore.isAuthorized ? "Aktivt" : "Frånkopplat").font(.caption2.weight(.medium)).foregroundStyle(HEMMATheme.secondaryText)
                     }
-                }.frame(width: 142, height: 142).shadow(color: Color.orange.opacity(0.30), radius: 28).shadow(color: HEMMATheme.amber.opacity(0.22), radius: 42)
+                }
+                .frame(width: 142, height: 142)
+                .background(.ultraThinMaterial, in: Circle())
+                .overlay(Circle().strokeBorder(.white.opacity(0.12), lineWidth: 1))
+                .shadow(color: Color.orange.opacity(0.12), radius: 18, y: 5)
             }
             .buttonStyle(.plain).disabled(!homeStore.isAuthorized || lights.isEmpty || !homeStore.pendingPowerAccessoryIDs.isEmpty)
             VStack(spacing: 15) {
