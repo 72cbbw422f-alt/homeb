@@ -194,7 +194,7 @@ struct DashboardView: View {
     private func heroControl(proxy: ScrollViewProxy) -> some View {
         HStack(spacing: 7) {
             VStack(spacing: 15) {
-                NavigationLink { RoomsView() } label: { dashboardActionLabel("Belysning", symbol: "lamp.floor") }.buttonStyle(.plain)
+                NavigationLink { RoomsView(usesNavigationStack: false) } label: { dashboardActionLabel("Belysning", symbol: "lamp.floor") }.buttonStyle(.plain)
                 NavigationLink { ScenesView() } label: { dashboardActionLabel("Scener", symbol: "square.stack.3d.up.fill") }.buttonStyle(.plain)
             }.frame(maxWidth: .infinity)
             Button {
@@ -225,7 +225,7 @@ struct DashboardView: View {
             .buttonStyle(.plain).disabled(!homeStore.isAuthorized || lights.isEmpty || !homeStore.pendingPowerAccessoryIDs.isEmpty)
             VStack(spacing: 15) {
                 dashboardAction("Automationer", symbol: "cpu") { withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo("automations", anchor: .top) } }
-                NavigationLink { RoomsView() } label: { dashboardActionLabel("Rum", symbol: "house") }.buttonStyle(.plain)
+                NavigationLink { RoomsView(usesNavigationStack: false) } label: { dashboardActionLabel("Rum", symbol: "house") }.buttonStyle(.plain)
             }.frame(maxWidth: .infinity)
         }.padding(.vertical, 2)
     }
@@ -305,11 +305,15 @@ struct DashboardView: View {
                     HStack(spacing: 11) {
                         ForEach(lights, id: \.uniqueIdentifier) { accessory in
                             lightCarouselCard(accessory)
+                                .containerRelativeFrame(.horizontal, count: 2, spacing: 11, alignment: .leading)
                         }
                     }
+                    .scrollTargetLayout()
                     .padding(.vertical, 5)
                     .padding(.horizontal, 1)
                 }
+                .scrollTargetBehavior(.viewAligned)
+                .scrollClipDisabled()
                 .contentMargins(.trailing, 2)
             }
         }
