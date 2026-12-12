@@ -111,7 +111,7 @@ final class HemmaWeatherService: ObservableObject {
 
     enum DayPhase { case morning, day, evening, night }
 
-    private static func solarEvents(for date: Date, latitude: Double, longitude: Double) -> (sunrise: Date, sunset: Date) {
+    static func solarEvents(for date: Date, latitude: Double, longitude: Double) -> (sunrise: Date, sunset: Date) {
         func event(isSunrise: Bool) -> Date {
             let calendar = Calendar(identifier: .gregorian)
             let day = Double(calendar.ordinality(of: .day, in: .year, for: date) ?? 1)
