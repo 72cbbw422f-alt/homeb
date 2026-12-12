@@ -168,13 +168,13 @@ struct DashboardView: View {
                 ZStack {
                     Circle().stroke(HEMMATheme.elevatedSurface, lineWidth: 8)
                     Circle().trim(from: 0, to: lights.isEmpty ? 0 : CGFloat(lightsOn) / CGFloat(lights.count))
-                        .stroke(HEMMATheme.amber.opacity(0.88), style: StrokeStyle(lineWidth: 7, lineCap: .round)).rotationEffect(.degrees(-90))
+                        .stroke(AngularGradient(colors: [HEMMATheme.amber.opacity(0.25), HEMMATheme.amber, Color.orange], center: .center), style: StrokeStyle(lineWidth: 8, lineCap: .round)).rotationEffect(.degrees(-90))
                     VStack(spacing: 5) {
                         Image(systemName: "house.fill").font(.system(size: 31, weight: .medium)).foregroundStyle(HEMMATheme.amber)
                         Text("Hemmet").font(.system(size: 15, weight: .bold, design: .rounded)).foregroundStyle(HEMMATheme.warmWhite)
                         Text(homeStore.isAuthorized ? "Aktivt" : "Frånkopplat").font(.caption2.weight(.medium)).foregroundStyle(HEMMATheme.secondaryText)
                     }
-                }.frame(width: 142, height: 142).shadow(color: HEMMATheme.amber.opacity(0.09), radius: 10)
+                }.frame(width: 142, height: 142).shadow(color: HEMMATheme.amber.opacity(0.18), radius: 22)
             }
             .buttonStyle(.plain).disabled(!homeStore.isAuthorized || lights.isEmpty || !homeStore.pendingPowerAccessoryIDs.isEmpty)
             VStack(spacing: 15) {
