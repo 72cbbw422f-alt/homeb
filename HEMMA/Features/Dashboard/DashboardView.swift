@@ -140,10 +140,10 @@ struct DashboardView: View {
 
     private var statusGrid: some View {
         HStack(spacing: 8) {
-            compactStatusCard(symbol: "lightbulb.fill", value: homeStore.isAuthorized ? "\(lightsOn)" : "—", title: "Lampor")
-            compactStatusCard(symbol: "square.stack.3d.up.fill", value: homeStore.isAuthorized ? "\(activeAutomations.count)" : "—", title: "Automationer")
-            compactStatusCard(symbol: "thermometer.medium", value: homeStore.isAuthorized ? temperatureText : "—", title: "Inomhus")
-            compactStatusCard(symbol: "house.fill", value: homeStore.isAuthorized ? homeStore.homeHubStatus : "—", title: "Hemstatus")
+            Button { withAnimation(.easeInOut(duration: 0.25)) { } } label: { compactStatusCard(symbol: "lightbulb.fill", value: homeStore.isAuthorized ? "\(lightsOn)" : "—", title: "Lampor") }.buttonStyle(.plain)
+            Button { withAnimation(.easeInOut(duration: 0.25)) { } } label: { compactStatusCard(symbol: "square.stack.3d.up.fill", value: homeStore.isAuthorized ? "\(activeAutomations.count)" : "—", title: "Automationer") }.buttonStyle(.plain)
+            Button { homeStore.requestFreshLightingStates(); Task { await weatherService.refresh() } } label: { compactStatusCard(symbol: "thermometer.medium", value: homeStore.isAuthorized ? temperatureText : "—", title: "Inomhus") }.buttonStyle(.plain)
+            NavigationLink { SettingsView() } label: { compactStatusCard(symbol: "house.fill", value: homeStore.isAuthorized ? homeStore.homeHubStatus : "—", title: "Hemstatus") }.buttonStyle(.plain)
         }
     }
 
@@ -193,7 +193,7 @@ struct DashboardView: View {
     private func heroControl(proxy: ScrollViewProxy) -> some View {
         HStack(spacing: 7) {
             VStack(spacing: 15) {
-                dashboardAction("Belysning", symbol: "lamp.floor") { withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo("rooms", anchor: .top) } }
+                NavigationLink { RoomsView() } label: { dashboardActionLabel("Belysning", symbol: "lamp.floor") }.buttonStyle(.plain)
                 NavigationLink { ScenesView() } label: { dashboardActionLabel("Scener", symbol: "square.stack.3d.up.fill") }.buttonStyle(.plain)
             }.frame(maxWidth: .infinity)
             Button {
@@ -224,7 +224,7 @@ struct DashboardView: View {
             .buttonStyle(.plain).disabled(!homeStore.isAuthorized || lights.isEmpty || !homeStore.pendingPowerAccessoryIDs.isEmpty)
             VStack(spacing: 15) {
                 dashboardAction("Automationer", symbol: "cpu") { withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo("automations", anchor: .top) } }
-                dashboardAction("Rum", symbol: "house") { withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo("rooms", anchor: .top) } }
+                NavigationLink { RoomsView() } label: { dashboardActionLabel("Rum", symbol: "house") }.buttonStyle(.plain)
             }.frame(maxWidth: .infinity)
         }.padding(.vertical, 2)
     }
@@ -249,6 +249,9 @@ struct DashboardView: View {
             } else {
                 VStack(spacing: 0) {
                     ForEach(Array(activeAutomations.prefix(5)), id: \.trigger.uniqueIdentifier) { item in
+                        Button {
+                            homeStore.setTriggerEnabled(!item.trigger.isEnabled, trigger: item.trigger)
+                        } label: {
                         HStack(spacing: 11) {
                             Image(systemName: "bolt.fill")
                                 .font(.system(size: 14, weight: .semibold))
@@ -275,6 +278,9 @@ struct DashboardView: View {
                             }
                         }
                         .padding(.vertical, 11)
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(homeStore.isTriggerPending(item.trigger))
                         if item.trigger.uniqueIdentifier != activeAutomations.prefix(5).last?.trigger.uniqueIdentifier {
                             Divider().overlay(.white.opacity(0.05))
                         }
@@ -291,16 +297,73 @@ struct DashboardView: View {
     private var roomsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             sectionHeading("Lampor just nu", count: lightsOn)
-            if rooms.isEmpty {
-                emptyCard(homeStore.isAuthorized ? "Inga rum hittades i Apple Hem." : "Anslut till Apple Hem för att visa rum.", symbol: "lightbulb")
+            if lights.isEmpty {
+                emptyCard(homeStore.isAuthorized ? "Inga lampor hittades i Apple Hem." : "Anslut till Apple Hem för att visa lampor.", symbol: "lightbulb")
             } else {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
-                    ForEach(rooms, id: \.uniqueIdentifier) { room in
-                        roomCard(room)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 11) {
+                        ForEach(lights, id: \.uniqueIdentifier) { accessory in
+                            lightCarouselCard(accessory)
+                        }
                     }
+                    .padding(.vertical, 5)
+                    .padding(.horizontal, 1)
                 }
+                .contentMargins(.trailing, 2)
             }
         }
+    }
+
+    private func lightCarouselCard(_ accessory: HMAccessory) -> some View {
+        let isOn = homeStore.powerState(for: accessory) == true
+        let isPending = homeStore.isPowerCommandPending(for: accessory)
+        return Button {
+            guard accessory.isReachable, homeStore.powerState(for: accessory) != nil, !isPending else { return }
+            homeStore.setPower(!isOn, for: accessory)
+        } label: {
+            VStack(alignment: .leading, spacing: 9) {
+                HStack {
+                    Image(systemName: "lightbulb.fill")
+                        .font(.system(size: 23, weight: .semibold))
+                        .foregroundStyle(isOn ? Color(red: 1, green: 0.72, blue: 0.25) : HEMMATheme.secondaryText)
+                        .shadow(color: isOn ? HEMMATheme.amber.opacity(0.9) : .clear, radius: 12)
+                    Spacer(minLength: 0)
+                    if isPending { ProgressView().tint(HEMMATheme.amber) }
+                    else { Circle().fill(isOn ? Color.green : HEMMATheme.secondaryText.opacity(0.55)).frame(width: 8, height: 8) }
+                }
+                Spacer(minLength: 0)
+                Text(accessory.name)
+                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                    .foregroundStyle(HEMMATheme.warmWhite)
+                    .lineLimit(1)
+                Text(accessory.room?.name ?? "Hela hemmet")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(HEMMATheme.secondaryText)
+                    .lineLimit(1)
+                Text(isOn ? "Tänd" : "Släckt")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(isOn ? HEMMATheme.amber : HEMMATheme.secondaryText)
+            }
+            .padding(13)
+            .frame(width: 132, height: 124, alignment: .leading)
+            .background {
+                RoundedRectangle(cornerRadius: 19, style: .continuous)
+                    .fill(.ultraThinMaterial)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 19, style: .continuous)
+                            .fill(isOn ? LinearGradient(colors: [HEMMATheme.amber.opacity(0.30), Color.orange.opacity(0.13), .white.opacity(0.035)], startPoint: .topLeading, endPoint: .bottomTrailing) : LinearGradient(colors: [.white.opacity(0.08), .white.opacity(0.025)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                    }
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: 19, style: .continuous)
+                    .strokeBorder(isOn ? HEMMATheme.amber.opacity(0.62) : .white.opacity(0.13), lineWidth: 1)
+            }
+            .shadow(color: isOn ? Color.orange.opacity(0.27) : .black.opacity(0.12), radius: isOn ? 18 : 8, y: 5)
+            .contentShape(RoundedRectangle(cornerRadius: 19, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .disabled(!accessory.isReachable || homeStore.powerState(for: accessory) == nil || isPending)
+        .accessibilityLabel("\(accessory.name), \(isOn ? "tänd" : "släckt"). Tryck för att växla.")
     }
 
     private func roomCard(_ room: HMRoom) -> some View {
