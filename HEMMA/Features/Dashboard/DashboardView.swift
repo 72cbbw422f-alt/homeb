@@ -210,14 +210,24 @@ struct DashboardView: View {
             } label: {
                 ZStack {
                     Circle().stroke(HEMMATheme.elevatedSurface, lineWidth: 8)
+                    Circle().fill(RadialGradient(colors: [HEMMATheme.amber.opacity(0.16), .clear], center: .center, startRadius: 38, endRadius: 94))
                     Circle().trim(from: 0, to: lights.isEmpty ? 0 : CGFloat(lightsOn) / CGFloat(lights.count))
-                        .stroke(AngularGradient(colors: [HEMMATheme.amber.opacity(0.25), HEMMATheme.amber, Color.orange], center: .center), style: StrokeStyle(lineWidth: 8, lineCap: .round)).rotationEffect(.degrees(-90))
+                        .stroke(AngularGradient(colors: [Color.orange, Color(red: 1.0, green: 0.78, blue: 0.28), HEMMATheme.amber, Color.orange], center: .center), style: StrokeStyle(lineWidth: 9, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                        .shadow(color: Color.orange.opacity(0.95), radius: 5)
+                        .shadow(color: HEMMATheme.amber.opacity(0.75), radius: 15)
+                        .overlay {
+                            Circle().trim(from: 0, to: lights.isEmpty ? 0 : CGFloat(lightsOn) / CGFloat(lights.count))
+                                .stroke(Color.orange.opacity(0.55), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                                .rotationEffect(.degrees(-90))
+                                .blur(radius: 8)
+                        }
                     VStack(spacing: 5) {
                         Image(systemName: "house.fill").font(.system(size: 31, weight: .medium)).foregroundStyle(HEMMATheme.amber)
                         Text("Hemmet").font(.system(size: 15, weight: .bold, design: .rounded)).foregroundStyle(HEMMATheme.warmWhite)
                         Text(homeStore.isAuthorized ? "Aktivt" : "Frånkopplat").font(.caption2.weight(.medium)).foregroundStyle(HEMMATheme.secondaryText)
                     }
-                }.frame(width: 142, height: 142).shadow(color: HEMMATheme.amber.opacity(0.18), radius: 22)
+                }.frame(width: 142, height: 142).shadow(color: Color.orange.opacity(0.30), radius: 28).shadow(color: HEMMATheme.amber.opacity(0.22), radius: 42)
             }
             .buttonStyle(.plain).disabled(!homeStore.isAuthorized || lights.isEmpty || !homeStore.pendingPowerAccessoryIDs.isEmpty)
             VStack(spacing: 15) {
@@ -234,7 +244,7 @@ struct DashboardView: View {
     private func dashboardActionLabel(_ title: String, symbol: String) -> some View {
         VStack(spacing: 7) {
             Image(systemName: symbol).font(.system(size: 20, weight: .medium)).foregroundStyle(HEMMATheme.warmWhite)
-                .frame(width: 54, height: 54).background(HEMMATheme.surface, in: Circle()).overlay(Circle().strokeBorder(.white.opacity(0.08), lineWidth: 1))
+                .frame(width: 54, height: 54).background(.ultraThinMaterial, in: Circle()).overlay(Circle().fill(.white.opacity(0.045))).overlay(Circle().strokeBorder(.white.opacity(0.16), lineWidth: 1)).shadow(color: HEMMATheme.amber.opacity(0.08), radius: 12, y: 4)
             Text(title).font(.system(size: 10, weight: .semibold)).foregroundStyle(HEMMATheme.warmWhite).lineLimit(1).minimumScaleFactor(0.72)
         }.frame(maxWidth: .infinity)
     }
@@ -252,7 +262,7 @@ struct DashboardView: View {
                                 .font(.system(size: 14, weight: .semibold))
                                 .foregroundStyle(HEMMATheme.amber)
                                 .frame(width: 34, height: 34)
-                                .background(HEMMATheme.elevatedSurface, in: RoundedRectangle(cornerRadius: 11))
+                                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 11)).overlay { RoundedRectangle(cornerRadius: 11).fill(HEMMATheme.amber.opacity(0.07)) }.overlay { RoundedRectangle(cornerRadius: 11).strokeBorder(.white.opacity(0.10), lineWidth: 1) }
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(item.trigger.name)
                                     .font(.subheadline.weight(.semibold))
