@@ -31,6 +31,7 @@ struct DashboardView: View {
                             .id("automations")
                         roomsSection
                             .id("rooms")
+                        roomOverviewSection
                         if let error = homeStore.errorMessage {
                             errorCard(error)
                         }
@@ -310,6 +311,21 @@ struct DashboardView: View {
                     .padding(.horizontal, 1)
                 }
                 .contentMargins(.trailing, 2)
+            }
+        }
+    }
+
+    private var roomOverviewSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            sectionHeading("Rum i hemmet", count: rooms.count)
+            if rooms.isEmpty {
+                emptyCard("Inga rum hittades i Apple Hem.", symbol: "house")
+            } else {
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                    ForEach(rooms, id: \.uniqueIdentifier) { room in
+                        roomCard(room)
+                    }
+                }
             }
         }
     }
