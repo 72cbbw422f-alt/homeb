@@ -180,8 +180,8 @@ struct DashboardView: View {
             Text(value).font(.system(size: 19, weight: .bold, design: .rounded).monospacedDigit()).foregroundStyle(HEMMATheme.warmWhite).lineLimit(1).minimumScaleFactor(0.65)
             Text(title).font(.system(size: 9, weight: .semibold)).foregroundStyle(HEMMATheme.secondaryText).lineLimit(1).minimumScaleFactor(0.7)
         }
-        .frame(maxWidth: .infinity, minHeight: 78, alignment: .leading)
-        .padding(.horizontal, 8).padding(.vertical, 7)
+        .frame(maxWidth: .infinity, minHeight: 100, alignment: .leading)
+        .padding(.horizontal, 10).padding(.vertical, 10)
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .background(HEMMATheme.surface.opacity(highlighted ? 0.43 : 0.25), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay {
@@ -252,7 +252,7 @@ struct DashboardView: View {
                         Text(homeStore.isAuthorized ? "Aktivt" : "Frånkopplat").font(.caption2.weight(.medium)).foregroundStyle(HEMMATheme.secondaryText)
                     }
                 }
-                .frame(width: 126, height: 126)
+                .frame(width: 154, height: 154)
                 .background(.ultraThinMaterial, in: Circle())
                 .overlay(Circle().strokeBorder(.white.opacity(0.12), lineWidth: 1))
                 .shadow(color: Color.orange.opacity(0.12), radius: 18, y: 5)
@@ -271,8 +271,8 @@ struct DashboardView: View {
 
     private func dashboardActionLabel(_ title: String, symbol: String) -> some View {
         VStack(spacing: 7) {
-            Image(systemName: symbol).font(.system(size: 20, weight: .medium)).foregroundStyle(HEMMATheme.warmWhite)
-                .frame(width: 48, height: 48).background(.ultraThinMaterial, in: Circle()).overlay(Circle().fill(.white.opacity(0.045))).overlay(Circle().strokeBorder(.white.opacity(0.16), lineWidth: 1)).shadow(color: HEMMATheme.amber.opacity(0.08), radius: 12, y: 4)
+            Image(systemName: symbol).font(.system(size: 22, weight: .medium)).foregroundStyle(HEMMATheme.warmWhite)
+                .frame(width: 56, height: 56).background(.ultraThinMaterial, in: Circle()).overlay(Circle().fill(.white.opacity(0.045))).overlay(Circle().strokeBorder(.white.opacity(0.16), lineWidth: 1)).shadow(color: HEMMATheme.amber.opacity(0.08), radius: 12, y: 4)
             Text(title).font(.system(size: 10, weight: .semibold)).foregroundStyle(HEMMATheme.warmWhite).lineLimit(1).minimumScaleFactor(0.72)
         }.frame(maxWidth: .infinity)
     }
@@ -418,8 +418,8 @@ struct DashboardView: View {
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(isOn ? HEMMATheme.amber : HEMMATheme.secondaryText)
             }
-            .padding(13)
-            .frame(width: 132, height: 124, alignment: .leading)
+            .padding(10)
+            .frame(width: 94, height: 82, alignment: .leading)
             .background {
                 RoundedRectangle(cornerRadius: 19, style: .continuous)
                     .fill(.ultraThinMaterial)
