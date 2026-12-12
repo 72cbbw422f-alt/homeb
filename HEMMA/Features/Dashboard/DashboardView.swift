@@ -78,13 +78,48 @@ struct DashboardView: View {
         case .night:
             colors = [Color(red: 0.025, green: 0.045, blue: 0.105), Color(red: 0.07, green: 0.10, blue: 0.20), HEMMATheme.background]
         }
-        return ZStack {
-            LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
-            RadialGradient(colors: [HEMMATheme.amber.opacity(phase == .evening || phase == .morning ? 0.19 : 0.07), .clear], center: .topTrailing, startRadius: 12, endRadius: 390)
-            LinearGradient(colors: [.clear, HEMMATheme.background.opacity(0.48)], startPoint: .center, endPoint: .bottom)
+        let horizon = phase == .evening || phase == .morning
+        return GeometryReader { geometry in
+            ZStack {
+                LinearGradient(
+                    colors: horizon
+                        ? [Color(red: 0.20, green: 0.17, blue: 0.31), Color(red: 0.57, green: 0.29, blue: 0.30).opacity(0.92), Color(red: 0.12, green: 0.17, blue: 0.27), HEMMATheme.background]
+                        : colors,
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                RadialGradient(
+                    colors: [Color(red: 1.0, green: 0.48, blue: 0.22).opacity(horizon ? 0.38 : 0.10), .clear],
+                    center: UnitPoint(x: 0.82, y: 0.23),
+                    startRadius: 4,
+                    endRadius: geometry.size.width * 0.9
+                )
+                Canvas { context, size in
+                    var farRidge = Path()
+                    farRidge.move(to: CGPoint(x: 0, y: size.height * 0.27))
+                    farRidge.addCurve(to: CGPoint(x: size.width, y: size.height * 0.25), control1: CGPoint(x: size.width * 0.27, y: size.height * 0.17), control2: CGPoint(x: size.width * 0.66, y: size.height * 0.34))
+                    farRidge.addLine(to: CGPoint(x: size.width, y: size.height * 0.48))
+                    farRidge.addLine(to: CGPoint(x: 0, y: size.height * 0.48))
+                    farRidge.closeSubpath()
+                    context.fill(farRidge, with: .color(Color(red: 0.07, green: 0.10, blue: 0.17).opacity(horizon ? 0.38 : 0.18)))
+
+                    var nearRidge = Path()
+                    nearRidge.move(to: CGPoint(x: 0, y: size.height * 0.34))
+                    nearRidge.addCurve(to: CGPoint(x: size.width, y: size.height * 0.31), control1: CGPoint(x: size.width * 0.30, y: size.height * 0.43), control2: CGPoint(x: size.width * 0.72, y: size.height * 0.20))
+                    nearRidge.addLine(to: CGPoint(x: size.width, y: size.height * 0.56))
+                    nearRidge.addLine(to: CGPoint(x: 0, y: size.height * 0.56))
+                    nearRidge.closeSubpath()
+                    context.fill(nearRidge, with: .color(Color(red: 0.025, green: 0.055, blue: 0.10).opacity(horizon ? 0.54 : 0.24)))
+                }
+                LinearGradient(
+                    colors: [.clear, HEMMATheme.background.opacity(0.48), HEMMATheme.background.opacity(0.96)],
+                    startPoint: .center,
+                    endPoint: .bottom
+                )
+            }
+            .animation(.easeInOut(duration: 1.4), value: Calendar.current.component(.hour, from: date))
         }
-        .ignoresSafeArea()
-        .animation(.easeInOut(duration: 1.4), value: Calendar.current.component(.hour, from: date))
+
     }
 
     private var header: some View {
