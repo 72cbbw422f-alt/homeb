@@ -14,6 +14,10 @@ struct DashboardView: View {
         guard let reading = homeStore.temperatureReadings.first else { return "—" }
         return String(format: "%.1f°", reading.celsius)
     }
+    private var temperatureSourceText: String {
+        guard let reading = homeStore.temperatureReadings.first else { return "Ingen givare" }
+        return reading.roomName
+    }
     private var rooms: [HMRoom] {
         homeStore.homes.flatMap(homeStore.visibleRooms(in:))
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
@@ -178,7 +182,7 @@ struct DashboardView: View {
         HStack(spacing: 8) {
             Button { withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo("rooms", anchor: .top) } } label: { compactStatusCard(symbol: "lightbulb.fill", value: homeStore.isAuthorized ? "\(lightsOn)" : "—", title: "Lampor") }.buttonStyle(.plain)
             Button { withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo("automations", anchor: .top) } } label: { compactStatusCard(symbol: "square.stack.3d.up.fill", value: homeStore.isAuthorized ? "\(activeAutomations.count)" : "—", title: "Automationer") }.buttonStyle(.plain)
-            Button { homeStore.requestFreshLightingStates(); Task { await weatherService.refresh() } } label: { compactStatusCard(symbol: "thermometer.medium", value: homeStore.isAuthorized ? temperatureText : "—", title: "Inomhus") }.buttonStyle(.plain)
+            Button { homeStore.requestFreshLightingStates(); Task { await weatherService.refresh() } } label: { compactStatusCard(symbol: "thermometer.medium", value: homeStore.isAuthorized ? temperatureText : "—", title: homeStore.isAuthorized ? "Inne · \(temperatureSourceText)" : "Inomhus") }.buttonStyle(.plain)
             NavigationLink { SettingsView() } label: { compactStatusCard(symbol: "house.fill", value: homeStore.isAuthorized ? homeStore.homeHubStatus : "—", title: "Hemstatus") }.buttonStyle(.plain)
         }
     }
