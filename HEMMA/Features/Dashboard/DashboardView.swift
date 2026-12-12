@@ -64,12 +64,8 @@ struct DashboardView: View {
 
     private func atmosphericBackground(for date: Date) -> some View {
         let phase: HemmaWeatherService.DayPhase
-        if let weather = weatherService.snapshot {
-            phase = HemmaWeatherService.dayPhase(at: date, sunrise: weather.sunrise, sunset: weather.sunset)
-        } else {
-            let hour = Calendar.current.component(.hour, from: date)
-            phase = hour < 6 || hour >= 21 ? .night : (hour < 10 ? .morning : (hour < 17 ? .day : .evening))
-        }
+        let solar = HemmaWeatherService.solarEvents(for: date, latitude: 61.728, longitude: 17.105)
+        phase = HemmaWeatherService.dayPhase(at: date, sunrise: solar.sunrise, sunset: solar.sunset)
         let colors: [Color]
         switch phase {
         case .morning:
@@ -118,28 +114,24 @@ struct DashboardView: View {
             Text(Date.now.formatted(.dateTime.day().month(.wide).locale(Locale(identifier: "sv_SE"))).capitalized)
                 .font(.system(size: 21, weight: .semibold, design: .rounded))
                 .foregroundStyle(HEMMATheme.warmWhite.opacity(0.9))
-            HStack(spacing: 9) {
+            HStack(spacing: 8) {
                 Image(systemName: weatherService.snapshot?.symbol ?? "cloud.sun.fill")
                     .foregroundStyle(HEMMATheme.amber)
                 if let weather = weatherService.snapshot {
-                    Text(String(format: "%.0f°", weather.temperature))
+                    Text(String(format: "%.1f°", weather.temperature))
                         .font(.system(size: 16, weight: .bold, design: .rounded))
                         .foregroundStyle(HEMMATheme.warmWhite)
                     Text(weather.description)
                         .foregroundStyle(HEMMATheme.warmWhite.opacity(0.82))
-                    Text("·")
-                        .foregroundStyle(HEMMATheme.secondaryText)
-                    Image(systemName: "sunset.fill")
-                        .foregroundStyle(HEMMATheme.amber)
-                    Text("Solnedgång")
-                        .foregroundStyle(HEMMATheme.secondaryText)
-                    Text(weather.sunset.formatted(date: .omitted, time: .shortened))
-                        .foregroundStyle(HEMMATheme.warmWhite)
                 } else {
                     Text(weatherService.isLoading ? "Hämtar väder…" : "Väder ej tillgängligt")
                         .foregroundStyle(HEMMATheme.warmWhite.opacity(0.78))
                 }
-                Spacer(minLength: 0)
+                Spacer(minLength: 4)
+                let solar = HemmaWeatherService.solarEvents(for: .now, latitude: 61.728, longitude: 17.105)
+                Image(systemName: "sunset.fill").foregroundStyle(HEMMATheme.amber)
+                Text(solar.sunset.formatted(date: .omitted, time: .shortened))
+                    .foregroundStyle(HEMMATheme.warmWhite)
             }
             .font(.caption.weight(.medium))
             .padding(.top, 7)
