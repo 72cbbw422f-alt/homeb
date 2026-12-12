@@ -73,8 +73,7 @@ final class HomeKitStore: NSObject, ObservableObject, HMHomeManagerDelegate, HMA
     /// Subscribe to HomeKit temperature changes and request an initial reading.
     private func enableTemperatureStatusUpdates(for accessory: HMAccessory) {
         let characteristics = accessory.services
-            .filter { $0.serviceType == HMServiceTypeTemperatureSensor }
-            .flatMap { $0.characteristics }
+            .flatMap(\.characteristics)
             .filter { $0.characteristicType == HMCharacteristicTypeCurrentTemperature }
         for characteristic in characteristics {
             characteristic.enableNotification(true) { _ in }
@@ -207,7 +206,6 @@ final class HomeKitStore: NSObject, ObservableObject, HMHomeManagerDelegate, HMA
         let temperatureCharacteristics = homes
             .flatMap { $0.accessories }
             .flatMap { $0.services }
-            .filter { $0.serviceType == HMServiceTypeTemperatureSensor }
             .flatMap { $0.characteristics }
             .filter { $0.characteristicType == HMCharacteristicTypeCurrentTemperature }
         guard !characteristics.isEmpty || !temperatureCharacteristics.isEmpty else {
@@ -305,8 +303,11 @@ final class HomeKitStore: NSObject, ObservableObject, HMHomeManagerDelegate, HMA
     /// Values remain tied to their actual accessory and room; no synthetic rooms or averages.
     var temperatureReadings: [(accessory: HMAccessory, roomName: String, celsius: Double)] {
         homes.flatMap(\.accessories).compactMap { accessory in
-            guard let service = accessory.services.first(where: { $0.serviceType == HMServiceTypeTemperatureSensor }),
-                  let characteristic = service.characteristics.first(where: { $0.characteristicType == HMCharacteristicTypeCurrentTemperature }),
+            // Temperature can be exposed by a dedicated sensor OR by a thermostat service.
+            // Search every service for CurrentTemperature instead of assuming one service type.
+            guard let characteristic = accessory.services
+                .flatMap(\.characteristics)
+                .first(where: { $0.characteristicType == HMCharacteristicTypeCurrentTemperature }),
                   let value = characteristic.value as? NSNumber else { return nil }
             return (accessory, accessory.room?.name ?? "Hela hemmet", value.doubleValue)
         }
