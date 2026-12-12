@@ -103,39 +103,14 @@ struct DashboardView: View {
                     .frame(width: geometry.size.width * 0.42, height: geometry.size.width * 0.42)
                     .position(x: geometry.size.width * 0.80, y: geometry.size.height * 0.265)
                     .blur(radius: 7)
-                Canvas { context, size in
-                    var farRidge = Path()
-                    farRidge.move(to: CGPoint(x: 0, y: size.height * 0.27))
-                    farRidge.addCurve(to: CGPoint(x: size.width, y: size.height * 0.25), control1: CGPoint(x: size.width * 0.27, y: size.height * 0.17), control2: CGPoint(x: size.width * 0.66, y: size.height * 0.34))
-                    farRidge.addLine(to: CGPoint(x: size.width, y: size.height * 0.48))
-                    farRidge.addLine(to: CGPoint(x: 0, y: size.height * 0.48))
-                    farRidge.closeSubpath()
-                    context.fill(farRidge, with: .color(Color(red: 0.07, green: 0.10, blue: 0.17).opacity(horizon ? 0.38 : 0.18)))
-
-                    var nearRidge = Path()
-                    nearRidge.move(to: CGPoint(x: 0, y: size.height * 0.34))
-                    nearRidge.addCurve(to: CGPoint(x: size.width, y: size.height * 0.31), control1: CGPoint(x: size.width * 0.30, y: size.height * 0.43), control2: CGPoint(x: size.width * 0.72, y: size.height * 0.20))
-                    nearRidge.addLine(to: CGPoint(x: size.width, y: size.height * 0.56))
-                    nearRidge.addLine(to: CGPoint(x: 0, y: size.height * 0.56))
-                    nearRidge.closeSubpath()
-                    context.fill(nearRidge, with: .color(Color(red: 0.025, green: 0.055, blue: 0.10).opacity(horizon ? 0.78 : 0.30)))
-
-                    // Layered evergreen silhouettes create the visible tree-line
-                    // from the approved dusk reference instead of a flat gradient.
-                    let treeLine = size.height * 0.355
-                    for index in 0..<34 {
-                        let x = CGFloat(index) * size.width / 33
-                        let wave = CGFloat((index * 17) % 13) / 100
-                        let height = size.height * (0.035 + wave)
-                        let width = max(5, size.width * 0.018)
-                        var tree = Path()
-                        tree.move(to: CGPoint(x: x, y: treeLine + height))
-                        tree.addLine(to: CGPoint(x: x + width * 0.5, y: treeLine - height * 0.72))
-                        tree.addLine(to: CGPoint(x: x + width, y: treeLine + height))
-                        tree.closeSubpath()
-                        context.fill(tree, with: .color(Color(red: 0.018, green: 0.035, blue: 0.075).opacity(horizon ? 0.88 : 0.30)))
-                    }
-                }
+                // Keep the horizon atmospheric and photographic in character.
+                // Do not draw repeated triangular tree glyphs: they read as bars
+                // behind the cards and are visibly unlike the approved reference.
+                Ellipse()
+                    .fill(Color(red: 0.96, green: 0.43, blue: 0.24).opacity(horizon ? 0.13 : 0.025))
+                    .frame(width: geometry.size.width * 1.25, height: geometry.size.height * 0.12)
+                    .position(x: geometry.size.width * 0.74, y: geometry.size.height * 0.34)
+                    .blur(radius: 34)
                 LinearGradient(
                     colors: [.clear, HEMMATheme.background.opacity(0.48), HEMMATheme.background.opacity(0.96)],
                     startPoint: .center,
@@ -210,7 +185,7 @@ struct DashboardView: View {
 
     private func compactStatusCard(symbol: String, value: String, title: String, highlighted: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 7) {
-            Image(systemName: symbol).font(.system(size: 17, weight: .semibold)).foregroundStyle(HEMMATheme.amber)
+            Image(systemName: symbol).font(.system(size: 18, weight: .semibold)).foregroundStyle(HEMMATheme.amber)
             Text(value).font(.system(size: 20, weight: .bold, design: .rounded).monospacedDigit()).foregroundStyle(HEMMATheme.warmWhite).lineLimit(1).minimumScaleFactor(0.65)
             Text(title).font(.system(size: 9, weight: .semibold)).foregroundStyle(HEMMATheme.secondaryText).lineLimit(1).minimumScaleFactor(0.7)
         }
@@ -271,13 +246,13 @@ struct DashboardView: View {
                     Circle().fill(RadialGradient(colors: [HEMMATheme.amber.opacity(0.12), .white.opacity(0.025), .clear], center: .center, startRadius: 28, endRadius: 92))
                     // The reference uses a short, luminous accent arc—not a full
                     // completion ring tied to the number of lights currently on.
-                    Circle().trim(from: 0.025, to: 0.385)
-                        .stroke(AngularGradient(colors: [Color(red: 1.0, green: 0.62, blue: 0.19), Color(red: 1.0, green: 0.82, blue: 0.39), Color(red: 1.0, green: 0.48, blue: 0.12)], center: .center), style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                    Circle().trim(from: 0.025, to: 0.345)
+                        .stroke(AngularGradient(colors: [Color(red: 1.0, green: 0.62, blue: 0.19), Color(red: 1.0, green: 0.82, blue: 0.39), Color(red: 1.0, green: 0.48, blue: 0.12)], center: .center), style: StrokeStyle(lineWidth: 6.5, lineCap: .round))
                         .rotationEffect(.degrees(-90))
-                        .shadow(color: Color.orange.opacity(0.85), radius: 5)
-                        .shadow(color: Color.orange.opacity(0.52), radius: 13)
-                    Circle().trim(from: 0.025, to: 0.385)
-                        .stroke(Color.orange.opacity(0.42), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                        .shadow(color: Color.orange.opacity(0.72), radius: 4)
+                        .shadow(color: Color.orange.opacity(0.36), radius: 9)
+                    Circle().trim(from: 0.025, to: 0.345)
+                        .stroke(Color.orange.opacity(0.34), style: StrokeStyle(lineWidth: 2, lineCap: .round))
                         .rotationEffect(.degrees(-90))
                         .blur(radius: 7)
                     VStack(spacing: 5) {
@@ -286,7 +261,7 @@ struct DashboardView: View {
                         Text(homeStore.isAuthorized ? "Aktivt" : "Frånkopplat").font(.caption2.weight(.medium)).foregroundStyle(HEMMATheme.secondaryText)
                     }
                 }
-                .frame(width: 142, height: 142)
+                .frame(width: 126, height: 126)
                 .background(.ultraThinMaterial, in: Circle())
                 .overlay(Circle().strokeBorder(.white.opacity(0.12), lineWidth: 1))
                 .shadow(color: Color.orange.opacity(0.12), radius: 18, y: 5)
