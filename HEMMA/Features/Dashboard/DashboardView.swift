@@ -70,38 +70,41 @@ struct DashboardView: View {
         switch phase {
         case .morning:
             tint = Color(red: 0.72, green: 0.39, blue: 0.34)
-            imageOpacity = 0.78
+            imageOpacity = 0.92
         case .day:
             tint = Color(red: 0.25, green: 0.43, blue: 0.62)
-            imageOpacity = 0.48
+            imageOpacity = 0.66
         case .evening:
             tint = Color(red: 0.70, green: 0.30, blue: 0.20)
-            imageOpacity = 0.94
+            imageOpacity = 1.0
         case .night:
             tint = Color(red: 0.025, green: 0.045, blue: 0.105)
-            imageOpacity = 0.34
+            imageOpacity = 0.56
         }
 
         return GeometryReader { geometry in
             ZStack {
                 HEMMATheme.background
 
+                // Anchor the lower part of the portrait photo so its sunset
+                // horizon sits behind the date/weather header, as in the
+                // approved HomeBoard reference. Keep the lower dashboard dark.
                 Image("DuskBackground")
                     .resizable()
                     .scaledToFill()
-                    .frame(width: geometry.size.width, height: geometry.size.height * 0.76, alignment: .center)
+                    .frame(width: geometry.size.width, height: geometry.size.height * 0.62, alignment: .bottom)
                     .clipped()
                     .frame(maxHeight: .infinity, alignment: .top)
                     .opacity(imageOpacity)
 
                 LinearGradient(
-                    colors: [tint.opacity(phase == .evening || phase == .morning ? 0.22 : 0.12), .clear, HEMMATheme.background.opacity(0.52), HEMMATheme.background],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-
-                LinearGradient(
-                    colors: [.clear, HEMMATheme.background.opacity(0.22)],
+                    stops: [
+                        .init(color: tint.opacity(0.10), location: 0.0),
+                        .init(color: .clear, location: 0.42),
+                        .init(color: HEMMATheme.background.opacity(0.28), location: 0.68),
+                        .init(color: HEMMATheme.background.opacity(0.88), location: 0.88),
+                        .init(color: HEMMATheme.background, location: 1.0)
+                    ],
                     startPoint: .top,
                     endPoint: .bottom
                 )
