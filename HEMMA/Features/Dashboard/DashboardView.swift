@@ -408,9 +408,14 @@ struct DashboardView: View {
             .padding(.horizontal, 4)
             .padding(.vertical, 10)
             .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
-            .overlay { RoundedRectangle(cornerRadius: 15, style: .continuous).fill(isOn ? HEMMATheme.amber.opacity(0.13) : .white.opacity(0.025)) }
-            .overlay { RoundedRectangle(cornerRadius: 15, style: .continuous).strokeBorder(isOn ? HEMMATheme.amber.opacity(0.24) : .white.opacity(0.09), lineWidth: 1) }
-            .shadow(color: isOn ? HEMMATheme.amber.opacity(0.12) : .black.opacity(0.10), radius: 13, y: 4)
+            .overlay {
+                RoundedRectangle(cornerRadius: 15, style: .continuous)
+                    .fill(isOn
+                        ? LinearGradient(colors: [Color.orange.opacity(0.26), HEMMATheme.amber.opacity(0.13), .white.opacity(0.035)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                        : LinearGradient(colors: [.white.opacity(0.075), .white.opacity(0.02)], startPoint: .topLeading, endPoint: .bottomTrailing))
+            }
+            .overlay { RoundedRectangle(cornerRadius: 15, style: .continuous).strokeBorder(isOn ? HEMMATheme.amber.opacity(0.62) : .white.opacity(0.11), lineWidth: 1) }
+            .shadow(color: isOn ? Color.orange.opacity(0.24) : .black.opacity(0.12), radius: isOn ? 19 : 9, y: 5)
         }
         .buttonStyle(.plain)
     }
