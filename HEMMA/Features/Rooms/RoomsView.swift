@@ -3,73 +3,82 @@ import HomeKit
 
 struct RoomsView: View {
     @EnvironmentObject private var store: HomeKitStore
+    var usesNavigationStack: Bool = true
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
     var body: some View {
-        NavigationStack {
-            ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 23) {
-                    VStack(alignment: .leading, spacing: 7) {
-                        Text("HOMEBOARD · DITT HEM")
-                            .font(.caption.weight(.bold))
-                            .tracking(1.7)
-                            .foregroundStyle(HEMMATheme.amber)
-                        Text("Belysning")
-                            .font(.system(size: 36, weight: .bold, design: .rounded))
-                            .tracking(-0.8)
-                            .foregroundStyle(HEMMATheme.warmWhite)
-                        Text("Se vad som lyser och styr varje rum.")
-                            .font(.subheadline)
-                            .foregroundStyle(HEMMATheme.secondaryText)
-                    }
+        Group {
+            if usesNavigationStack {
+                NavigationStack { pageContent }
+            } else {
+                pageContent
+            }
+        }
+        .background(HEMMATheme.background.ignoresSafeArea())
+    }
 
-                    if store.isLoading {
-                        messageCard("Ansluter till Apple Hem", detail: "Hämtar dina rum.")
-                    } else if !store.isAuthorized {
-                        messageCard("Apple Hem är inte anslutet", detail: "Tillåt HomeBoard att komma åt ditt hem i iPhone-inställningarna och försök igen.")
-                    } else if store.homes.isEmpty {
-                        messageCard("Inga rum hittades", detail: "Kontrollera att ditt hem är konfigurerat i Apples Hem-app.")
-                    } else {
-                        ForEach(store.homes, id: \.uniqueIdentifier) { home in
-                            VStack(alignment: .leading, spacing: 13) {
-                                HStack {
-                                    Text(home.name)
-                                        .font(.title3.weight(.bold))
-                                        .foregroundStyle(HEMMATheme.warmWhite)
-                                    Spacer()
-                                    Text("\(store.visibleRooms(in: home).count) RUM")
-                                        .font(.caption2.weight(.bold))
-                                        .tracking(1.1)
-                                        .foregroundStyle(HEMMATheme.secondaryText)
-                                }
-                                LazyVGrid(columns: columns, spacing: 12) {
-                                    ForEach(store.visibleRooms(in: home), id: \.uniqueIdentifier) { room in
-                                        roomTile(room)
-                                    }
+    private var pageContent: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 23) {
+                VStack(alignment: .leading, spacing: 7) {
+                    Text("HOMEBOARD · DITT HEM")
+                        .font(.caption.weight(.bold))
+                        .tracking(1.7)
+                        .foregroundStyle(HEMMATheme.amber)
+                    Text("Belysning")
+                        .font(.system(size: 36, weight: .bold, design: .rounded))
+                        .tracking(-0.8)
+                        .foregroundStyle(HEMMATheme.warmWhite)
+                    Text("Se vad som lyser och styr varje rum.")
+                        .font(.subheadline)
+                        .foregroundStyle(HEMMATheme.secondaryText)
+                }
+
+                if store.isLoading {
+                    messageCard("Ansluter till Apple Hem", detail: "Hämtar dina rum.")
+                } else if !store.isAuthorized {
+                    messageCard("Apple Hem är inte anslutet", detail: "Tillåt HomeBoard att komma åt ditt hem i iPhone-inställningarna och försök igen.")
+                } else if store.homes.isEmpty {
+                    messageCard("Inga rum hittades", detail: "Kontrollera att ditt hem är konfigurerat i Apples Hem-app.")
+                } else {
+                    ForEach(store.homes, id: \.uniqueIdentifier) { home in
+                        VStack(alignment: .leading, spacing: 13) {
+                            HStack {
+                                Text(home.name)
+                                    .font(.title3.weight(.bold))
+                                    .foregroundStyle(HEMMATheme.warmWhite)
+                                Spacer()
+                                Text("\(store.visibleRooms(in: home).count) RUM")
+                                    .font(.caption2.weight(.bold))
+                                    .tracking(1.1)
+                                    .foregroundStyle(HEMMATheme.secondaryText)
+                            }
+                            LazyVGrid(columns: columns, spacing: 12) {
+                                ForEach(store.visibleRooms(in: home), id: \.uniqueIdentifier) { room in
+                                    roomTile(room)
                                 }
                             }
                         }
                     }
-
-                    if let error = store.errorMessage {
-                        Label(error, systemImage: "exclamationmark.circle.fill")
-                            .font(.footnote)
-                            .foregroundStyle(.orange)
-                            .padding(14)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(HEMMATheme.surface, in: RoundedRectangle(cornerRadius: 16))
-                    }
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 16)
-                .padding(.bottom, 34)
-                .frame(maxWidth: 760)
-                .frame(maxWidth: .infinity)
+
+                if let error = store.errorMessage {
+                    Label(error, systemImage: "exclamationmark.circle.fill")
+                        .font(.footnote)
+                        .foregroundStyle(.orange)
+                        .padding(14)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(HEMMATheme.surface, in: RoundedRectangle(cornerRadius: 16))
+                }
             }
-            .background(HEMMATheme.background.ignoresSafeArea())
-            .toolbar(.hidden, for: .navigationBar)
+            .padding(.horizontal, 20)
+            .padding(.top, 16)
+            .padding(.bottom, 34)
+            .frame(maxWidth: 760)
+            .frame(maxWidth: .infinity)
         }
         .background(HEMMATheme.background.ignoresSafeArea())
+        .toolbar(.hidden, for: .navigationBar)
     }
 
     private func roomTile(_ room: HMRoom) -> some View {
