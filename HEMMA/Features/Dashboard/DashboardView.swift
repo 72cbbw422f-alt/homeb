@@ -195,7 +195,7 @@ struct DashboardView: View {
         HStack(spacing: 7) {
             VStack(spacing: 15) {
                 NavigationLink { RoomsView(usesNavigationStack: false) } label: { dashboardActionLabel("Belysning", symbol: "lamp.floor") }.buttonStyle(.plain)
-                NavigationLink { ScenesView() } label: { dashboardActionLabel("Scener", symbol: "square.stack.3d.up.fill") }.buttonStyle(.plain)
+                NavigationLink { ScenesView(usesNavigationStack: false) } label: { dashboardActionLabel("Scener", symbol: "square.stack.3d.up.fill") }.buttonStyle(.plain)
             }.frame(maxWidth: .infinity)
             Button {
                 guard homeStore.isAuthorized else { return }
@@ -305,14 +305,11 @@ struct DashboardView: View {
                     HStack(spacing: 11) {
                         ForEach(lights, id: \.uniqueIdentifier) { accessory in
                             lightCarouselCard(accessory)
-                                .containerRelativeFrame(.horizontal, count: 2, spacing: 11, alignment: .leading)
                         }
                     }
-                    .scrollTargetLayout()
                     .padding(.vertical, 5)
                     .padding(.horizontal, 1)
                 }
-                .scrollTargetBehavior(.viewAligned)
                 .scrollClipDisabled()
                 .contentMargins(.trailing, 2)
             }
