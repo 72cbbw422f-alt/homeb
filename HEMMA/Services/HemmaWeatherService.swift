@@ -44,7 +44,7 @@ final class HemmaWeatherService: ObservableObject {
         isLoading = true
         defer { isLoading = false }
 
-        let urlString = "https://opendata-download-metfcst.smhi.se/api/category/snow1g/version/1/geotype/point/lon/17.105/lat/61.728/data.json?timeseries=4&parameters=air_temperature,wind_speed,symbol_code"
+        let urlString = "https://opendata-download-metfcst.smhi.se/api/category/snow1g/version/1/geotype/point/lon/17.105/lat/61.728/data.json"
         guard let url = URL(string: urlString) else {
             errorMessage = "Väderprognosen är inte tillgänglig."
             return
@@ -59,12 +59,22 @@ final class HemmaWeatherService: ObservableObject {
                 throw URLError(.badServerResponse)
             }
             let decoder = JSONDecoder()
-            decoder.dateDecodingStrategy = .iso8601
+            decoder.dateDecodingStrategy = .custom { decoder in
+                let container = try decoder.singleValueContainer()
+                let raw = try container.decode(String.self)
+                let fractional = ISO8601DateFormatter()
+                fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+                if let date = fractional.date(from: raw) { return date }
+                let standard = ISO8601DateFormatter()
+                standard.formatOptions = [.withInternetDateTime]
+                if let date = standard.date(from: raw) { return date }
+                throw DecodingError.dataCorruptedError(in: container, debugDescription: "Invalid SMHI timestamp")
+            }
             let forecast = try decoder.decode(ForecastResponse.self, from: data)
             let now = Date()
-            guard let entry = forecast.timeSeries.min(by: {
-                abs($0.time.timeIntervalSince(now)) < abs($1.time.timeIntervalSince(now))
-            }) else { throw URLError(.cannotParseResponse) }
+            guard let entry = forecast.timeSeries.first(where: { $0.time >= now.addingTimeInterval(-3600) }) ?? forecast.timeSeries.first else {
+                throw URLError(.cannotParseResponse)
+            }
             guard let temperature = entry.data["air_temperature"]?.value,
                   let wind = entry.data["wind_speed"]?.value,
                   let code = entry.data["symbol_code"]?.value else {
