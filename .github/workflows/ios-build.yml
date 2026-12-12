@@ -27,12 +27,12 @@ jobs:
           xcrun --sdk iphoneos --show-sdk-version
       - name: Install XcodeGen
         run: brew install xcodegen
-      - name: Download photographic dusk background
+      - name: Verify supplied dusk background asset
         run: |
-          mkdir -p HEMMA/Assets.xcassets/DuskBackground.imageset
-          curl --fail --location --retry 3 "https://images.unsplash.com/photo-1755182329238-c13f3253a462?auto=format&fit=crop&fm=jpg&q=88&w=1800" -o HEMMA/Assets.xcassets/DuskBackground.imageset/dusk.jpg
-          file HEMMA/Assets.xcassets/DuskBackground.imageset/dusk.jpg
-          test -s HEMMA/Assets.xcassets/DuskBackground.imageset/dusk.jpg
+          ASSET="HEMMA/Assets.xcassets/DuskBackground.imageset/dusk.jpg"
+          test -s "$ASSET"
+          file "$ASSET"
+          sips -g pixelWidth -g pixelHeight "$ASSET"
       - name: Generate project
         run: xcodegen generate
       - name: Build for device
