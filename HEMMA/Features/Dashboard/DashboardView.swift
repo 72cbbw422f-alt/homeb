@@ -313,7 +313,23 @@ struct DashboardView: View {
 
     private var automationsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            sectionHeading("Aktiva automatiseringar", count: activeAutomations.count)
+            HStack(spacing: 8) {
+                Image(systemName: "bolt.fill")
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundStyle(HEMMATheme.amber)
+                    .shadow(color: HEMMATheme.amber.opacity(0.55), radius: 7)
+                Text("Aktiva automatiseringar")
+                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                    .foregroundStyle(HEMMATheme.warmWhite)
+                Spacer()
+                Text("\(activeAutomations.count)")
+                    .font(.caption.weight(.bold).monospacedDigit())
+                    .foregroundStyle(HEMMATheme.warmWhite.opacity(0.86))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(.ultraThinMaterial, in: Capsule())
+                    .overlay(Capsule().strokeBorder(.white.opacity(0.10), lineWidth: 1))
+            }
             if activeAutomations.isEmpty {
                 emptyCard("Inga aktiva automatiseringar just nu.", symbol: "bolt")
             } else {
@@ -323,9 +339,10 @@ struct DashboardView: View {
                             homeStore.setTriggerEnabled(!item.trigger.isEnabled, trigger: item.trigger)
                         } label: {
                         HStack(spacing: 11) {
-                            Image(systemName: "bolt.fill")
-                                .font(.system(size: 14, weight: .semibold))
+                            Image(systemName: automationSymbol(item.trigger.name))
+                                .font(.system(size: 15, weight: .semibold))
                                 .foregroundStyle(HEMMATheme.amber)
+                                .shadow(color: HEMMATheme.amber.opacity(0.45), radius: 5)
                                 .frame(width: 34, height: 34)
                                 .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 11)).overlay { RoundedRectangle(cornerRadius: 11).fill(HEMMATheme.amber.opacity(0.07)) }.overlay { RoundedRectangle(cornerRadius: 11).strokeBorder(.white.opacity(0.10), lineWidth: 1) }
                             VStack(alignment: .leading, spacing: 3) {
@@ -358,8 +375,9 @@ struct DashboardView: View {
                 }
                 .padding(.horizontal, 14)
                 .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 19, style: .continuous))
-                .overlay { RoundedRectangle(cornerRadius: 19, style: .continuous).strokeBorder(.white.opacity(0.11), lineWidth: 1) }
-                .shadow(color: HEMMATheme.amber.opacity(0.045), radius: 15, y: 5)
+                .background(LinearGradient(colors: [Color.white.opacity(0.065), HEMMATheme.surface.opacity(0.25), .white.opacity(0.018)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 19, style: .continuous))
+                .overlay { RoundedRectangle(cornerRadius: 19, style: .continuous).strokeBorder(.white.opacity(0.14), lineWidth: 1) }
+                .shadow(color: HEMMATheme.amber.opacity(0.075), radius: 18, y: 6)
             }
         }
     }
@@ -492,6 +510,15 @@ struct DashboardView: View {
             .shadow(color: isOn ? Color.orange.opacity(0.24) : .black.opacity(0.12), radius: isOn ? 19 : 9, y: 5)
         }
         .buttonStyle(.plain)
+    }
+
+    private func automationSymbol(_ name: String) -> String {
+        let key = name.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
+        if key.contains("morgon") { return "sun.max.fill" }
+        if key.contains("kvall") { return "sunset.fill" }
+        if key.contains("natt") || key.contains("godnatt") { return "moon.stars.fill" }
+        if key.contains("hem") { return "house.fill" }
+        return "bolt.fill"
     }
 
     private func roomSymbol(_ name: String) -> String {
