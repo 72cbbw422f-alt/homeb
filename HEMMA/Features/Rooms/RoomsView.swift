@@ -78,7 +78,8 @@ struct RoomsView: View {
             .frame(maxWidth: .infinity)
         }
         .background(HEMMATheme.background.ignoresSafeArea())
-        .toolbar(.hidden, for: .navigationBar)
+        .toolbar(usesNavigationStack ? .hidden : .visible, for: .navigationBar)
+        .toolbarBackground(.hidden, for: .navigationBar)
     }
 
     private func roomTile(_ room: HMRoom) -> some View {
