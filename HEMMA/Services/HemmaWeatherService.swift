@@ -38,9 +38,9 @@ final class HemmaWeatherService: ObservableObject {
         isLoading = true
         defer { isLoading = false }
 
-        if attribution == nil {
-            attribution = try? await service.attribution
-        }
+        // Fetch attribution alongside the weather request so the legal
+        // metadata never delays the visible conditions on first launch.
+        async let attributionRequest: WeatherAttribution? = try? await service.attribution
 
         do {
             // Request only the datasets used by the dashboard. Avoid fetching
@@ -50,6 +50,9 @@ final class HemmaWeatherService: ObservableObject {
                 including: .current,
                 .daily
             )
+            if attribution == nil {
+                attribution = await attributionRequest
+            }
             let today = dailyForecast.forecast.first
             let solar = Self.solarEvents(
                 for: Date(),
