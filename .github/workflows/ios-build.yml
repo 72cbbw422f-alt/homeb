@@ -33,14 +33,9 @@ jobs:
           test -s "$ASSET"
           file "$ASSET"
           sips -g pixelWidth -g pixelHeight "$ASSET"
-          python3 - <<'PY'
-          from PIL import Image
-          image = Image.open("HEMMA/Assets.xcassets/DuskBackground.imageset/dusk.jpg")
-          width, height = image.size
-          print(f"Dashboard background: {width}x{height}")
-          if width < 800 or height < 1700:
-              raise SystemExit("Dashboard background is below the required 800x1700 resolution.")
-          PY
+          WIDTH=$(sips -g pixelWidth "$ASSET" | awk '/pixelWidth/ {print $2}')
+          HEIGHT=$(sips -g pixelHeight "$ASSET" | awk '/pixelHeight/ {print $2}')
+          test "$WIDTH" -ge 800 -a "$HEIGHT" -ge 1700 || { echo "Dashboard background too small: ${WIDTH}x${HEIGHT}; require at least 800x1700."; exit 1; }
       - name: Generate project
         run: xcodegen generate
       - name: Build for device
