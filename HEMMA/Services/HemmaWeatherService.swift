@@ -80,6 +80,11 @@ final class HemmaWeatherService: ObservableObject {
             }
             errorMessage = nil
         } catch {
+            // Attribution is still required when cached WeatherKit conditions
+            // remain visible during an outage.
+            if attribution == nil {
+                attribution = await attributionRequest
+            }
             // Keep the last successful snapshot visible during temporary outages.
             errorMessage = "Väderprognosen kunde inte hämtas just nu."
         }
