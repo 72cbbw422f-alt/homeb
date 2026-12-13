@@ -1,11 +1,9 @@
 import SwiftUI
-import WeatherKit
 import HomeKit
 
 struct DashboardView: View {
     @EnvironmentObject private var homeStore: HomeKitStore
     @Environment(\.scenePhase) private var scenePhase
-    @StateObject private var weatherService = HemmaWeatherService()
 
     private var lights: [HMAccessory] { homeStore.lightAccessories }
     private var lightsOn: Int { lights.filter { homeStore.powerState(for: $0) == true }.count }
@@ -40,9 +38,6 @@ struct DashboardView: View {
                         if let error = homeStore.errorMessage {
                             errorCard(error)
                         }
-                        if let weatherError = weatherService.errorMessage {
-                            errorCard(weatherError)
-                        }
                     }
                     .padding(.horizontal, 18)
                     .padding(.top, 12)
@@ -58,70 +53,35 @@ struct DashboardView: View {
                 .toolbar(.hidden, for: .navigationBar)
                 .refreshable {
                     homeStore.refresh()
-                    await weatherService.refresh()
                 }
             }
-        }
-        // Refresh on first presentation and when returning to the foreground.
-        // Do not keep a periodic polling task alive while the dashboard is in
-        // the background; refreshIfNeeded enforces the 15-minute cache window.
-        .task {
-            await weatherService.refreshIfNeeded()
-        }
-        .onChange(of: scenePhase) { _, phase in
-            guard phase == .active else { return }
-            Task { await weatherService.refreshIfNeeded() }
         }
     }
 
 
     private func atmosphericBackground(for date: Date) -> some View {
-        let fallbackSolar = HemmaWeatherService.solarEvents(for: date, latitude: 61.728, longitude: 17.105)
-        let sunrise = weatherService.snapshot?.sunrise ?? fallbackSolar.sunrise
-        let sunset = weatherService.snapshot?.sunset ?? fallbackSolar.sunset
-        let phase = HemmaWeatherService.dayPhase(at: date, sunrise: sunrise, sunset: sunset)
-        let tint: Color
-        let imageOpacity: Double
-        switch phase {
-        case .morning:
-            tint = Color(red: 0.72, green: 0.39, blue: 0.34)
-            imageOpacity = 0.92
-        case .day:
-            tint = Color(red: 0.25, green: 0.43, blue: 0.62)
-            imageOpacity = 0.66
-        case .evening:
-            tint = Color(red: 0.70, green: 0.30, blue: 0.20)
-            imageOpacity = 1.0
-        case .night:
-            tint = Color(red: 0.025, green: 0.045, blue: 0.105)
-            imageOpacity = 0.56
-        }
 
         return GeometryReader { geometry in
             ZStack {
                 HEMMATheme.background
 
-                // Anchor the lower part of the portrait photo so its sunset
-                // horizon sits behind the date/weather header, as in the
-                // approved HomeBoard reference. Keep the lower dashboard dark.
+                // Keep the full-width sunset visible in the header. The
+                // supplied portrait asset fades naturally to navy below the
+                // tree line, so it can sit behind the dashboard without a crop.
                 Image("DuskBackground")
                     .resizable()
                     .scaledToFill()
-                    // Place the forest horizon behind the date and sunset row,
-                    // not behind the HomeBoard wordmark. The reference keeps
-                    // the warm sky in the header and the dashboard below dark.
-                    .frame(width: geometry.size.width, height: geometry.size.height * 0.70, alignment: .bottom)
+                    .frame(width: geometry.size.width, height: geometry.size.height * 0.86, alignment: .top)
                     .clipped()
                     .frame(maxHeight: .infinity, alignment: .top)
-                    .offset(y: 104)
-                    .opacity(imageOpacity)
+                    .opacity(0.96)
 
                 LinearGradient(
                     stops: [
-                        .init(color: tint.opacity(0.10), location: 0.0),
-                        .init(color: .clear, location: 0.42),
-                        .init(color: HEMMATheme.background.opacity(0.28), location: 0.68),
-                        .init(color: HEMMATheme.background.opacity(0.88), location: 0.88),
+                        .init(color: .clear, location: 0.0),
+                        .init(color: HEMMATheme.background.opacity(0.08), location: 0.30),
+                        .init(color: HEMMATheme.background.opacity(0.40), location: 0.55),
+                        .init(color: HEMMATheme.background.opacity(0.88), location: 0.82),
                         .init(color: HEMMATheme.background, location: 1.0)
                     ],
                     startPoint: .top,
@@ -164,18 +124,6 @@ struct DashboardView: View {
                 .font(.system(size: 23, weight: .semibold, design: .rounded))
                 .foregroundStyle(HEMMATheme.warmWhite.opacity(0.9))
             HStack(spacing: 8) {
-                Image(systemName: weatherService.snapshot?.symbol ?? "cloud.sun.fill")
-                    .foregroundStyle(HEMMATheme.amber)
-                if let weather = weatherService.snapshot {
-                    Text(String(format: "%.1f°", weather.temperature))
-                        .font(.system(size: 17, weight: .bold, design: .rounded))
-                        .foregroundStyle(HEMMATheme.warmWhite)
-                    Text(weather.description)
-                        .foregroundStyle(HEMMATheme.warmWhite.opacity(0.82))
-                } else {
-                    Text(weatherService.isLoading ? "Hämtar väder…" : "Väder ej tillgängligt")
-                        .foregroundStyle(HEMMATheme.warmWhite.opacity(0.78))
-                }
                 Spacer(minLength: 4)
                 let fallbackSolar = HemmaWeatherService.solarEvents(for: .now, latitude: 61.728, longitude: 17.105)
                 let sunset = weatherService.snapshot?.sunset ?? fallbackSolar.sunset
@@ -186,33 +134,6 @@ struct DashboardView: View {
             .font(.caption.weight(.medium))
             .padding(.top, 7)
 
-            if weatherService.isSnapshotStale, let updatedAt = weatherService.snapshot?.updatedAt {
-                Text("Senast uppdaterat \(updatedAt.formatted(date: .omitted, time: .shortened))")
-                    .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(HEMMATheme.warmWhite.opacity(0.62))
-                    .padding(.top, 1)
-            }
-
-            if weatherService.snapshot != nil, let attribution = weatherService.attribution {
-                HStack(spacing: 6) {
-                    Text("Väder från")
-                        .foregroundStyle(HEMMATheme.warmWhite.opacity(0.58))
-                    Link(destination: attribution.legalPageURL) {
-                        AsyncImage(url: attribution.combinedMarkDarkURL) { image in
-                            image
-                                .resizable()
-                                .scaledToFit()
-                        } placeholder: {
-                            Text("Apple Weather")
-                                .font(.system(size: 9, weight: .semibold))
-                                .foregroundStyle(HEMMATheme.warmWhite.opacity(0.72))
-                        }
-                        .frame(height: 15)
-                        .fixedSize(horizontal: true, vertical: false)
-                    }
-                    .accessibilityLabel("Apple Weather – information om väderkällor och upphovsrätt")
-                }
-            }
         }
     }
 
@@ -220,7 +141,7 @@ struct DashboardView: View {
         HStack(spacing: 8) {
             Button { withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo("rooms", anchor: .top) } } label: { compactStatusCard(symbol: "lightbulb.fill", value: homeStore.isAuthorized ? "\(lightsOn)" : "—", title: "Lampor tända", highlighted: lightsOn > 0) }.buttonStyle(.plain)
             Button { withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo("automations", anchor: .top) } } label: { compactStatusCard(symbol: "square.stack.3d.up.fill", value: homeStore.isAuthorized ? "\(activeAutomations.count)" : "—", title: "Automationer aktiva") }.buttonStyle(.plain)
-            Button { homeStore.requestFreshLightingStates(); Task { await weatherService.refresh() } } label: { compactStatusCard(symbol: "thermometer.medium", value: homeStore.isAuthorized ? temperatureText : "—", title: "Inomhus") }.buttonStyle(.plain)
+            Button { homeStore.requestFreshLightingStates() } label: { compactStatusCard(symbol: "thermometer.medium", value: homeStore.isAuthorized ? temperatureText : "—", title: "Inomhus") }.buttonStyle(.plain)
             NavigationLink { SettingsView() } label: {
                 let hubConnected = homeStore.isAuthorized && homeStore.homeHubStatus == "Ansluten"
                 compactStatusCard(
