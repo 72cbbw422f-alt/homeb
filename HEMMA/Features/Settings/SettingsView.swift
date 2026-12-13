@@ -41,6 +41,36 @@ struct SettingsView: View {
                 .background(HEMMATheme.surface, in: RoundedRectangle(cornerRadius: HEMMATheme.cardRadius))
 
                 VStack(alignment: .leading, spacing: 10) {
+                    Label("Temperaturdiagnostik", systemImage: "thermometer.medium")
+                        .font(.headline)
+                        .foregroundStyle(HEMMATheme.warmWhite)
+                    Text("HomeKit exponerar \(store.temperatureDiagnostics.count) temperatursensor(er).")
+                        .font(.subheadline)
+                        .foregroundStyle(HEMMATheme.secondaryText)
+                    if store.temperatureDiagnostics.isEmpty {
+                        Text("Ingen CurrentTemperature-tjänst hittades bland hemmets tillbehör.")
+                            .font(.footnote)
+                            .foregroundStyle(HEMMATheme.secondaryText)
+                    } else {
+                        ForEach(Array(store.temperatureDiagnostics.prefix(8).enumerated()), id: \.offset) { _, item in
+                            Text(item)
+                                .font(.footnote.monospaced())
+                                .foregroundStyle(HEMMATheme.secondaryText)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    Button {
+                        store.requestFreshLightingStates()
+                    } label: {
+                        Label("Läs av temperatur igen", systemImage: "arrow.clockwise")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(HEMMATheme.amber)
+                    }
+                }
+                .padding(18)
+                .background(HEMMATheme.surface, in: RoundedRectangle(cornerRadius: HEMMATheme.cardRadius))
+
+                VStack(alignment: .leading, spacing: 10) {
                     Label("Så fungerar HomeBoard", systemImage: "info.circle")
                         .font(.headline)
                         .foregroundStyle(HEMMATheme.warmWhite)
