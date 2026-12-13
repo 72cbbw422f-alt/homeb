@@ -70,10 +70,12 @@ struct DashboardView: View {
                 Image("DuskBackground")
                     .resizable()
                     .scaledToFill()
-                    .frame(width: geometry.size.width, height: geometry.size.height * 1.02, alignment: .top)
+                    .frame(width: geometry.size.width, height: geometry.size.height * 1.18, alignment: .top)
                     .clipped()
+                    // Lower the sunset horizon so warm light reaches the status cards.
+                    .offset(y: 54)
                     .frame(maxHeight: .infinity, alignment: .top)
-                    .opacity(0.96)
+                    .opacity(1.0)
 
                 LinearGradient(
                     stops: [
@@ -170,9 +172,10 @@ struct DashboardView: View {
                     RoundedRectangle(cornerRadius: 18, style: .continuous)
                         .fill(LinearGradient(
                             colors: [
-                                Color.white.opacity(0.105),
-                                Color.white.opacity(0.018),
-                                Color.black.opacity(0.025)
+                                Color.white.opacity(0.16),
+                                Color.white.opacity(0.045),
+                                Color.orange.opacity(0.055),
+                                Color.black.opacity(0.015)
                             ],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
