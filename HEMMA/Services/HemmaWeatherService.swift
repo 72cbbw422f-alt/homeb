@@ -43,9 +43,14 @@ final class HemmaWeatherService: ObservableObject {
         }
 
         do {
-            let weather = try await service.weather(for: homeLocation)
-            let current = weather.currentWeather
-            let today = weather.dailyForecast.forecast.first
+            // Request only the datasets used by the dashboard. Avoid fetching
+            // hourly, minute-by-minute, and alert data until the UI needs them.
+            let (current, dailyForecast) = try await service.weather(
+                for: homeLocation,
+                including: .current,
+                .daily
+            )
+            let today = dailyForecast.forecast.first
             let solar = Self.solarEvents(
                 for: Date(),
                 latitude: homeLocation.coordinate.latitude,
