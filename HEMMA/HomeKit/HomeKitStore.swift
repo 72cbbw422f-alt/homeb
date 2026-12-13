@@ -333,9 +333,9 @@ final class HomeKitStore: NSObject, ObservableObject, @preconcurrency HMHomeMana
     /// Search every service: thermostats and other accessories may expose CurrentTemperature too.
     /// Ignore invalid values and prefer reachable accessories so one stale sensor cannot mask a live reading.
     var temperatureReadings: [(accessory: HMAccessory, roomName: String, celsius: Double)] {
-        homes.flatMap(\\.accessories).compactMap { accessory in
+        homes.flatMap(\.accessories).compactMap { accessory in
             let rawValue = accessory.services
-                .flatMap(\\.characteristics)
+                .flatMap(\.characteristics)
                 .first(where: { $0.characteristicType == HMCharacteristicTypeCurrentTemperature })?
                 .value
 
