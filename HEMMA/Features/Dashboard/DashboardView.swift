@@ -166,12 +166,12 @@ struct DashboardView: View {
             .font(.caption.weight(.medium))
             .padding(.top, 7)
 
-            if weatherService.snapshot != nil {
+            if weatherService.snapshot != nil, let attribution = weatherService.attribution {
                 HStack(spacing: 6) {
                     Text("Väder från")
                         .foregroundStyle(HEMMATheme.warmWhite.opacity(0.58))
-                    Link(destination: WeatherService.shared.attribution.legalPageURL) {
-                        AsyncImage(url: WeatherService.shared.attribution.combinedMarkDarkURL) { image in
+                    Link(destination: attribution.legalPageURL) {
+                        AsyncImage(url: attribution.combinedMarkDarkURL) { image in
                             image
                                 .resizable()
                                 .scaledToFit()
