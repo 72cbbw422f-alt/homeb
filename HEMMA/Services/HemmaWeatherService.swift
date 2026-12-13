@@ -45,8 +45,8 @@ final class HemmaWeatherService: ObservableObject {
                 symbol: current.symbolName,
                 description: current.condition.description,
                 updatedAt: current.metadata.date,
-                sunrise: today?.sunrise ?? solar.sunrise,
-                sunset: today?.sunset ?? solar.sunset
+                sunrise: today?.sun.sunrise ?? solar.sunrise,
+                sunset: today?.sun.sunset ?? solar.sunset
             )
             errorMessage = nil
         } catch {
