@@ -39,6 +39,9 @@ struct DashboardView: View {
                         if let error = homeStore.errorMessage {
                             errorCard(error)
                         }
+                        if let weatherError = weatherService.errorMessage {
+                            errorCard(weatherError)
+                        }
                     }
                     .padding(.horizontal, 18)
                     .padding(.top, 12)
@@ -168,6 +171,13 @@ struct DashboardView: View {
             }
             .font(.caption.weight(.medium))
             .padding(.top, 7)
+
+            if weatherService.isSnapshotStale, let updatedAt = weatherService.snapshot?.updatedAt {
+                Text("Senast uppdaterat \(updatedAt.formatted(date: .omitted, time: .shortened))")
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(HEMMATheme.warmWhite.opacity(0.62))
+                    .padding(.top, 1)
+            }
 
             if weatherService.snapshot != nil, let attribution = weatherService.attribution {
                 HStack(spacing: 6) {
