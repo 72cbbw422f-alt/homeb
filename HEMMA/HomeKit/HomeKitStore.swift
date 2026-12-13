@@ -14,6 +14,8 @@ final class HomeKitStore: NSObject, ObservableObject, @preconcurrency HMHomeMana
     @Published private(set) var pendingSceneIDs: Set<UUID> = []
     @Published private(set) var pendingTriggerIDs: Set<UUID> = []
     @Published private(set) var pendingCharacteristicIDs: Set<String> = []
+    @Published private(set) var temperatureReadErrors: [UUID: String] = [:]
+    @Published private(set) var temperatureNotificationErrors: [UUID: String] = [:]
     @Published private(set) var favoriteRoomIDs: Set<String> = UserDefaults.standard.stringArray(forKey: "hemma.favoriteRoomIDs").map(Set.init) ?? []
 
     private let manager = HMHomeManager()
@@ -83,10 +85,25 @@ final class HomeKitStore: NSObject, ObservableObject, @preconcurrency HMHomeMana
         let characteristics = accessory.services
             .flatMap(\.characteristics)
             .filter { $0.characteristicType == HMCharacteristicTypeCurrentTemperature }
-        for characteristic in characteristics {
+        for characteristic in characteristics where characteristic.properties.contains(HMCharacteristicPropertyReadable) {
             enableNotifications(for: characteristic)
-            characteristic.readValue { [weak self] _ in
-                Task { @MainActor in self?.revision += 1 }
+            readTemperatureValue(characteristic)
+        }
+    }
+
+    /// Read a temperature only when HomeKit marks it readable, and retain the
+    /// completion error so diagnostics can distinguish missing data from failed reads.
+    private func readTemperatureValue(_ characteristic: HMCharacteristic) {
+        let id = characteristic.uniqueIdentifier
+        characteristic.readValue { [weak self] error in
+            Task { @MainActor in
+                guard let self else { return }
+                if let error {
+                    self.temperatureReadErrors[id] = error.localizedDescription
+                } else {
+                    self.temperatureReadErrors.removeValue(forKey: id)
+                }
+                self.revision += 1
             }
         }
     }
@@ -110,9 +127,17 @@ final class HomeKitStore: NSObject, ObservableObject, @preconcurrency HMHomeMana
         let id = characteristic.uniqueIdentifier
         guard notificationEnabledCharacteristicIDs.insert(id).inserted else { return }
         characteristic.enableNotification(true) { [weak self] error in
-            guard error != nil else { return }
             Task { @MainActor in
-                self?.notificationEnabledCharacteristicIDs.remove(id)
+                guard let self else { return }
+                if let error {
+                    self.notificationEnabledCharacteristicIDs.remove(id)
+                    if characteristic.characteristicType == HMCharacteristicTypeCurrentTemperature {
+                        self.temperatureNotificationErrors[id] = error.localizedDescription
+                    }
+                } else if characteristic.characteristicType == HMCharacteristicTypeCurrentTemperature {
+                    self.temperatureNotificationErrors.removeValue(forKey: id)
+                }
+                self.revision += 1
             }
         }
     }
@@ -246,7 +271,18 @@ final class HomeKitStore: NSObject, ObservableObject, @preconcurrency HMHomeMana
         let group = DispatchGroup()
         for characteristic in characteristics + temperatureCharacteristics {
             group.enter()
-            characteristic.readValue { _ in group.leave() }
+            characteristic.readValue { [weak self] error in
+                if characteristic.characteristicType == HMCharacteristicTypeCurrentTemperature {
+                    let id = characteristic.uniqueIdentifier
+                    Task { @MainActor in
+                        guard let self else { return }
+                        if let error { self.temperatureReadErrors[id] = error.localizedDescription }
+                        else { self.temperatureReadErrors.removeValue(forKey: id) }
+                        self.revision += 1
+                    }
+                }
+                group.leave()
+            }
         }
         group.notify(queue: .main) { [weak self] in
             Task { @MainActor in
@@ -373,7 +409,12 @@ final class HomeKitStore: NSObject, ObservableObject, @preconcurrency HMHomeMana
                         let unit = characteristic.metadata?.units ?? "okänd enhet"
                         let format = characteristic.metadata?.format ?? "okänt format"
                         let room = accessory.room?.name ?? "Inget rum"
-                        return "\(accessory.name) · \(room) · \(service.serviceType) · \(accessory.isReachable ? "Nås" : "Ej nåbar") · \(value) \(unit) · \(format)"
+                        let readable = characteristic.properties.contains(HMCharacteristicPropertyReadable) ? "Läsbar" : "Ej läsbar"
+                        let notifications = characteristic.isNotificationEnabled ? "Notiser på" : "Notiser av"
+                        let readError = temperatureReadErrors[characteristic.uniqueIdentifier].map { "Läsfel: \($0)" }
+                        let notificationError = temperatureNotificationErrors[characteristic.uniqueIdentifier].map { "Notisfel: \($0)" }
+                        let details = [readError, notificationError].compactMap { $0 }.joined(separator: " · ")
+                        return "\(accessory.name) · \(room) · \(service.serviceType) · \(accessory.isReachable ? "Nås" : "Ej nåbar") · \(readable) · \(notifications) · \(value) \(unit) · \(format)" + (details.isEmpty ? "" : " · \(details)")
                     }
             }
         }
