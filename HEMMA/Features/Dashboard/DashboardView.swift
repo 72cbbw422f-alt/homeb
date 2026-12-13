@@ -169,7 +169,7 @@ struct DashboardView: View {
             ZStack {
                 // Use UIKit's real backdrop blur so the sunset is visibly refracted
                 // through the card instead of relying on SwiftUI material fallback.
-                HomeBoardGlassBlur()
+                RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.ultraThinMaterial)
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .fill(LinearGradient(
                         colors: [
