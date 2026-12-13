@@ -35,18 +35,6 @@ struct RootView: View {
         }
         .onOpenURL { url in
             guard url.scheme?.lowercased() == "hemma" else { return }
-            if url.host?.lowercased() == "climate" {
-                let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
-                guard let rawTemperature = items.first(where: { $0.name == "temperature" })?.value,
-                      let temperature = Double(rawTemperature) else {
-                    homeStore.reportWidgetError("HomePod-genvägen saknar ett giltigt temperaturvärde.")
-                    return
-                }
-                let humidity = items.first(where: { $0.name == "humidity" })?.value.flatMap(Double.init)
-                let room = items.first(where: { $0.name == "room" })?.value
-                homeStore.importHomePodClimate(temperature: temperature, humidity: humidity, room: room)
-                return
-            }
             guard url.host?.lowercased() == "lights" else { return }
             let components = url.pathComponents
                 .filter { $0 != "/" }
