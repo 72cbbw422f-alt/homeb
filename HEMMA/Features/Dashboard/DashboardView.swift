@@ -173,10 +173,10 @@ struct DashboardView: View {
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .fill(LinearGradient(
                         colors: [
-                            Color.white.opacity(0.105),
-                            Color.white.opacity(0.035),
-                            Color.orange.opacity(0.075),
-                            Color.black.opacity(0.025)
+                            Color.white.opacity(0.075),
+                            Color.white.opacity(0.018),
+                            Color.orange.opacity(0.045),
+                            Color.black.opacity(0.008)
                         ],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
@@ -188,7 +188,7 @@ struct DashboardView: View {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .strokeBorder(
                     LinearGradient(
-                        colors: [.white.opacity(0.62), .white.opacity(0.10), .white.opacity(0.30)],
+                        colors: [.white.opacity(0.72), .white.opacity(0.13), .white.opacity(0.36)],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
                     ),
@@ -661,7 +661,7 @@ struct DashboardView: View {
 
 private struct HomeBoardGlassBlur: UIViewRepresentable {
     func makeUIView(context: Context) -> UIVisualEffectView {
-        UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterialDark))
+        UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterial))
     }
 
     func updateUIView(_ uiView: UIVisualEffectView, context: Context) {
