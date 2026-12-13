@@ -27,15 +27,6 @@ jobs:
           xcrun --sdk iphoneos --show-sdk-version
       - name: Install XcodeGen
         run: brew install xcodegen
-      - name: Verify supplied dusk background asset
-        run: |
-          ASSET="HEMMA/Assets.xcassets/DuskBackground.imageset/dusk.jpg"
-          test -s "$ASSET"
-          file "$ASSET"
-          sips -g pixelWidth -g pixelHeight "$ASSET"
-          WIDTH=$(sips -g pixelWidth "$ASSET" | awk '/pixelWidth/ {print $2}')
-          HEIGHT=$(sips -g pixelHeight "$ASSET" | awk '/pixelHeight/ {print $2}')
-          test "$WIDTH" -ge 800 -a "$HEIGHT" -ge 1700 || { echo "Dashboard background too small: ${WIDTH}x${HEIGHT}; require at least 800x1700."; exit 1; }
       - name: Generate project
         run: xcodegen generate
       - name: Build for device
@@ -58,6 +49,17 @@ jobs:
           test -d "$APP_PATH/LaunchScreen.storyboardc"
           /usr/libexec/PlistBuddy -c "Print :UILaunchStoryboardName" "$APP_PATH/Info.plist" | grep -Fx "LaunchScreen"
           /usr/libexec/PlistBuddy -c "Print :UIRequiresFullScreen" "$APP_PATH/Info.plist" | grep -Fx "true"
+      # Keep the asset gate after compile-time checks. A bad image must still
+      # block packaging, but it should not hide Swift/Xcode build failures.
+      - name: Verify supplied dusk background asset
+        run: |
+          ASSET="HEMMA/Assets.xcassets/DuskBackground.imageset/dusk.jpg"
+          test -s "$ASSET"
+          file "$ASSET"
+          sips -g pixelWidth -g pixelHeight "$ASSET"
+          WIDTH=$(sips -g pixelWidth "$ASSET" | awk '/pixelWidth/ {print $2}')
+          HEIGHT=$(sips -g pixelHeight "$ASSET" | awk '/pixelHeight/ {print $2}')
+          test "$WIDTH" -ge 800 -a "$HEIGHT" -ge 1700 || { echo "Dashboard background too small: ${WIDTH}x${HEIGHT}; require at least 800x1700."; exit 1; }
       - name: Package unsigned IPA
         run: |
           mkdir -p build/Payload
