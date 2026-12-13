@@ -280,74 +280,102 @@ struct DashboardView: View {
     }
 
     private var automationsSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
                 Image(systemName: "bolt.fill")
                     .font(.system(size: 16, weight: .bold))
                     .foregroundStyle(HEMMATheme.amber)
                     .shadow(color: HEMMATheme.amber.opacity(0.55), radius: 7)
                 Text("Aktiva automatiseringar")
-                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                    .font(.system(size: 16, weight: .bold, design: .rounded))
                     .foregroundStyle(HEMMATheme.warmWhite)
                 Spacer()
                 Text("\(activeAutomations.count)")
                     .font(.caption.weight(.bold).monospacedDigit())
-                    .foregroundStyle(HEMMATheme.warmWhite.opacity(0.86))
+                    .foregroundStyle(HEMMATheme.warmWhite.opacity(0.9))
                     .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
+                    .padding(.vertical, 4)
                     .background(.ultraThinMaterial, in: Capsule())
                     .overlay(Capsule().strokeBorder(.white.opacity(0.10), lineWidth: 1))
             }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 11)
+
+            Rectangle()
+                .fill(.white.opacity(0.09))
+                .frame(height: 1)
+
             if activeAutomations.isEmpty {
-                emptyCard("Inga aktiva automatiseringar just nu.", symbol: "bolt")
+                Label("Inga aktiva automatiseringar just nu.", systemImage: "bolt")
+                    .font(.caption)
+                    .foregroundStyle(HEMMATheme.secondaryText)
+                    .padding(14)
             } else {
                 VStack(spacing: 0) {
                     ForEach(Array(activeAutomations.prefix(5)), id: \.trigger.uniqueIdentifier) { item in
                         Button {
                             homeStore.setTriggerEnabled(!item.trigger.isEnabled, trigger: item.trigger)
                         } label: {
-                        HStack(spacing: 11) {
-                            Image(systemName: automationSymbol(item.trigger.name))
-                                .font(.system(size: 15, weight: .semibold))
-                                .foregroundStyle(HEMMATheme.amber)
-                                .shadow(color: HEMMATheme.amber.opacity(0.45), radius: 5)
-                                .frame(width: 34, height: 34)
-                                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 11)).overlay { RoundedRectangle(cornerRadius: 11).fill(HEMMATheme.amber.opacity(0.07)) }.overlay { RoundedRectangle(cornerRadius: 11).strokeBorder(.white.opacity(0.10), lineWidth: 1) }
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(item.trigger.name)
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(HEMMATheme.warmWhite)
-                                    .lineLimit(1)
-                                Text(item.home.name)
-                                    .font(.caption2)
-                                    .foregroundStyle(HEMMATheme.secondaryText)
+                            HStack(spacing: 10) {
+                                Image(systemName: automationSymbol(item.trigger.name))
+                                    .font(.system(size: 17, weight: .semibold))
+                                    .foregroundStyle(HEMMATheme.amber)
+                                    .shadow(color: HEMMATheme.amber.opacity(0.5), radius: 6)
+                                    .frame(width: 30, height: 30)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(item.trigger.name)
+                                        .font(.system(size: 13, weight: .semibold))
+                                        .foregroundStyle(HEMMATheme.warmWhite)
+                                        .lineLimit(1)
+                                    Text(item.home.name)
+                                        .font(.system(size: 10, weight: .medium))
+                                        .foregroundStyle(HEMMATheme.secondaryText)
+                                        .lineLimit(1)
+                                }
+                                Spacer(minLength: 8)
+                                Circle()
+                                    .fill(Color.green)
+                                    .frame(width: 7, height: 7)
+                                if homeStore.isTriggerPending(item.trigger) {
+                                    ProgressView().tint(HEMMATheme.amber)
+                                } else {
+                                    Image(systemName: "chevron.right")
+                                        .font(.system(size: 11, weight: .semibold))
+                                        .foregroundStyle(HEMMATheme.secondaryText)
+                                }
                             }
-                            Spacer()
-                            Circle().fill(Color.green).frame(width: 7, height: 7)
-                            if homeStore.isTriggerPending(item.trigger) {
-                                ProgressView().tint(HEMMATheme.amber)
-                            } else {
-                                Image(systemName: "checkmark")
-                                    .font(.caption.weight(.bold))
-                                    .foregroundStyle(Color.green)
-                            }
-                        }
-                        .padding(.vertical, 11)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 8)
+                            .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                         .disabled(homeStore.isTriggerPending(item.trigger))
+
                         if item.trigger.uniqueIdentifier != activeAutomations.prefix(5).last?.trigger.uniqueIdentifier {
-                            Divider().overlay(.white.opacity(0.05))
+                            Rectangle()
+                                .fill(.white.opacity(0.07))
+                                .frame(height: 1)
+                                .padding(.leading, 54)
+                                .padding(.trailing, 14)
                         }
                     }
                 }
-                .padding(.horizontal, 14)
-                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 19, style: .continuous))
-                .background(LinearGradient(colors: [Color.white.opacity(0.065), HEMMATheme.surface.opacity(0.25), .white.opacity(0.018)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 19, style: .continuous))
-                .overlay { RoundedRectangle(cornerRadius: 19, style: .continuous).strokeBorder(.white.opacity(0.14), lineWidth: 1) }
-                .shadow(color: HEMMATheme.amber.opacity(0.075), radius: 18, y: 6)
             }
         }
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(
+            LinearGradient(
+                colors: [Color.white.opacity(0.065), HEMMATheme.surface.opacity(0.24), .white.opacity(0.018)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            ),
+            in: RoundedRectangle(cornerRadius: 18, style: .continuous)
+        )
+        .overlay {
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .strokeBorder(.white.opacity(0.13), lineWidth: 1)
+        }
+        .shadow(color: HEMMATheme.amber.opacity(0.07), radius: 15, y: 5)
     }
 
     private var roomsSection: some View {
