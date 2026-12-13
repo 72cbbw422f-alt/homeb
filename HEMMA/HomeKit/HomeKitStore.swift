@@ -17,6 +17,7 @@ final class HomeKitStore: NSObject, ObservableObject, HMHomeManagerDelegate, HMA
     @Published private(set) var favoriteRoomIDs: Set<String> = UserDefaults.standard.stringArray(forKey: "hemma.favoriteRoomIDs").map(Set.init) ?? []
 
     private let manager = HMHomeManager()
+    private var notificationEnabledCharacteristicIDs: Set<UUID> = []
     private var queuedCharacteristicWrites: [String: (value: NSNumber, characteristic: HMCharacteristic, accessory: HMAccessory, feature: String)] = [:]
 
     override init() {
@@ -76,7 +77,7 @@ final class HomeKitStore: NSObject, ObservableObject, HMHomeManagerDelegate, HMA
             .flatMap(\.characteristics)
             .filter { $0.characteristicType == HMCharacteristicTypeCurrentTemperature }
         for characteristic in characteristics {
-            characteristic.enableNotification(true) { _ in }
+            enableNotifications(for: characteristic)
             characteristic.readValue { [weak self] _ in
                 Task { @MainActor in self?.revision += 1 }
             }
@@ -91,7 +92,21 @@ final class HomeKitStore: NSObject, ObservableObject, HMHomeManagerDelegate, HMA
             .filter({ $0.serviceType == HMServiceTypeLightbulb })
             .flatMap({ $0.characteristics })
             where characteristic.characteristicType == HMCharacteristicTypePowerState {
-            characteristic.enableNotification(true) { _ in }
+            enableNotifications(for: characteristic)
+        }
+    }
+
+    /// Register each HomeKit characteristic once per store lifetime. HomeKit
+    /// refresh callbacks can arrive repeatedly; duplicate registrations add
+    /// needless requests and can make refresh cycles noisier than necessary.
+    private func enableNotifications(for characteristic: HMCharacteristic) {
+        let id = characteristic.uniqueIdentifier
+        guard notificationEnabledCharacteristicIDs.insert(id).inserted else { return }
+        characteristic.enableNotification(true) { [weak self] error in
+            guard error != nil else { return }
+            Task { @MainActor in
+                self?.notificationEnabledCharacteristicIDs.remove(id)
+            }
         }
     }
 
