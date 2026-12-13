@@ -43,7 +43,7 @@ struct ToggleWidgetLightIntent: AppIntent {
 }
 
 @MainActor
-private final class WidgetHomeKitController: NSObject, HMHomeManagerDelegate {
+private final class WidgetHomeKitController: NSObject, @preconcurrency HMHomeManagerDelegate {
     static let shared = WidgetHomeKitController()
     private let manager = HMHomeManager()
     private var isReady = false
