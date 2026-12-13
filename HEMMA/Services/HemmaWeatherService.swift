@@ -20,6 +20,12 @@ final class HemmaWeatherService: ObservableObject {
     @Published private(set) var errorMessage: String?
     @Published private(set) var attribution: WeatherAttribution?
 
+    /// Cached conditions older than 30 minutes remain visible, but are marked as stale.
+    var isSnapshotStale: Bool {
+        guard let updatedAt = snapshot?.updatedAt else { return false }
+        return Date().timeIntervalSince(updatedAt) > 30 * 60
+    }
+
     // HomeBoard currently uses Hudiksvall as its fixed home location.
     // This does not request or track the user's device location.
     private let homeLocation = CLLocation(latitude: 61.728, longitude: 17.105)
