@@ -62,15 +62,11 @@ struct DashboardView: View {
                 }
             }
         }
+        // Refresh on first presentation and when returning to the foreground.
+        // Do not keep a periodic polling task alive while the dashboard is in
+        // the background; refreshIfNeeded enforces the 15-minute cache window.
         .task {
-            while !Task.isCancelled {
-                await weatherService.refreshIfNeeded()
-                do {
-                    try await Task.sleep(nanoseconds: 15 * 60 * 1_000_000_000)
-                } catch {
-                    break
-                }
-            }
+            await weatherService.refreshIfNeeded()
         }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
