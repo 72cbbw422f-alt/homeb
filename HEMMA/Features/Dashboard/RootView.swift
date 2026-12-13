@@ -21,8 +21,9 @@ struct RootView: View {
                     .tabItem { Label("Inställningar", systemImage: "gearshape.fill") }
             }
             .tint(HEMMATheme.amber)
-            .toolbarBackground(HEMMATheme.surface, for: .tabBar)
+            .toolbarBackground(.ultraThinMaterial, for: .tabBar)
             .toolbarBackground(.visible, for: .tabBar)
+            .toolbarColorScheme(.dark, for: .tabBar)
             .background(HEMMATheme.background)
         }
         .environmentObject(homeStore)
