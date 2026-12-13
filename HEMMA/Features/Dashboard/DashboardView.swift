@@ -11,12 +11,18 @@ struct DashboardView: View {
         homeStore.automations.filter { $0.trigger.isEnabled }
     }
     private var temperatureText: String {
-        guard let reading = homeStore.temperatureReadings.first else { return "—" }
-        return String(format: "%.1f°", reading.celsius)
+        if let reading = homeStore.temperatureReadings.first {
+            return String(format: "%.1f°", reading.celsius)
+        }
+        if let value = homeStore.shortcutTemperatureCelsius {
+            return String(format: "%.1f°", value)
+        }
+        return "—"
     }
     private var temperatureSourceText: String {
-        guard let reading = homeStore.temperatureReadings.first else { return "Ingen givare" }
-        return reading.roomName
+        if let reading = homeStore.temperatureReadings.first { return reading.roomName }
+        if homeStore.shortcutTemperatureCelsius != nil { return "HomePod mini · \\(homeStore.shortcutClimateRoom)" }
+        return "Ingen givare"
     }
     private var rooms: [HMRoom] {
         homeStore.homes.flatMap(homeStore.visibleRooms(in:))
