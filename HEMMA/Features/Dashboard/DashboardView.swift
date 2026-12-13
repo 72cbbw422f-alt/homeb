@@ -224,11 +224,7 @@ struct DashboardView: View {
     }
 
     private func heroControl(proxy: ScrollViewProxy) -> some View {
-        HStack(spacing: 7) {
-            VStack(spacing: 15) {
-                NavigationLink { RoomsView(usesNavigationStack: false) } label: { dashboardActionLabel("Belysning", symbol: "lamp.floor") }.buttonStyle(.plain)
-                NavigationLink { ScenesView(usesNavigationStack: false) } label: { dashboardActionLabel("Scener", symbol: "square.stack.3d.up.fill") }.buttonStyle(.plain)
-            }.frame(maxWidth: .infinity)
+        ZStack {
             Button {
                 guard homeStore.isAuthorized else { return }
                 homeStore.setAllLights(homeStore.allLightsAreOn != true)
@@ -237,8 +233,7 @@ struct DashboardView: View {
                     Circle().stroke(.white.opacity(0.075), lineWidth: 10)
                     Circle().fill(.ultraThinMaterial).opacity(0.58)
                     Circle().fill(RadialGradient(colors: [HEMMATheme.amber.opacity(0.12), .white.opacity(0.025), .clear], center: .center, startRadius: 28, endRadius: 92))
-                    // The reference uses a short, luminous accent arc—not a full
-                    // completion ring tied to the number of lights currently on.
+                    // Keep the short orange accent arc from the approved reference.
                     Circle().trim(from: 0.025, to: 0.345)
                         .stroke(AngularGradient(colors: [Color(red: 1.0, green: 0.62, blue: 0.19), Color(red: 1.0, green: 0.82, blue: 0.39), Color(red: 1.0, green: 0.48, blue: 0.12)], center: .center), style: StrokeStyle(lineWidth: 6.5, lineCap: .round))
                         .rotationEffect(.degrees(-90))
@@ -259,24 +254,54 @@ struct DashboardView: View {
                 .overlay(Circle().strokeBorder(.white.opacity(0.12), lineWidth: 1))
                 .shadow(color: Color.orange.opacity(0.12), radius: 18, y: 5)
             }
-            .buttonStyle(.plain).disabled(!homeStore.isAuthorized || lights.isEmpty || !homeStore.pendingPowerAccessoryIDs.isEmpty)
-            VStack(spacing: 15) {
-                dashboardAction("Automationer", symbol: "cpu") { withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo("automations", anchor: .top) } }
-                NavigationLink { RoomsView(usesNavigationStack: false) } label: { dashboardActionLabel("Rum", symbol: "house") }.buttonStyle(.plain)
-            }.frame(maxWidth: .infinity)
-        }.padding(.vertical, 2)
+            .buttonStyle(.plain)
+            .disabled(!homeStore.isAuthorized || lights.isEmpty || !homeStore.pendingPowerAccessoryIDs.isEmpty)
+            .accessibilityLabel("Växla all belysning")
+
+            NavigationLink { RoomsView(usesNavigationStack: false) } label: {
+                dashboardActionIcon("lamp.floor", label: "Belysning")
+            }
+            .buttonStyle(.plain)
+            .offset(x: -91, y: -53)
+
+            NavigationLink { ScenesView(usesNavigationStack: false) } label: {
+                dashboardActionIcon("square.stack.3d.up.fill", label: "Scener")
+            }
+            .buttonStyle(.plain)
+            .offset(x: 91, y: -53)
+
+            Button {
+                withAnimation(.easeInOut(duration: 0.25)) {
+                    proxy.scrollTo("automations", anchor: .top)
+                }
+            } label: {
+                dashboardActionIcon("cpu", label: "Automationer")
+            }
+            .buttonStyle(.plain)
+            .offset(x: -91, y: 53)
+
+            NavigationLink { RoomsView(usesNavigationStack: false) } label: {
+                dashboardActionIcon("house", label: "Rum")
+            }
+            .buttonStyle(.plain)
+            .offset(x: 91, y: 53)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: 174)
+        .padding(.vertical, 1)
     }
 
-    private func dashboardAction(_ title: String, symbol: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) { dashboardActionLabel(title, symbol: symbol) }.buttonStyle(.plain)
-    }
-
-    private func dashboardActionLabel(_ title: String, symbol: String) -> some View {
-        VStack(spacing: 7) {
-            Image(systemName: symbol).font(.system(size: 22, weight: .medium)).foregroundStyle(HEMMATheme.warmWhite)
-                .frame(width: 44, height: 44).background(.ultraThinMaterial, in: Circle()).overlay(Circle().fill(.white.opacity(0.045))).overlay(Circle().strokeBorder(.white.opacity(0.16), lineWidth: 1)).shadow(color: HEMMATheme.amber.opacity(0.08), radius: 12, y: 4)
-            Text(title).font(.system(size: 10, weight: .semibold)).foregroundStyle(HEMMATheme.warmWhite).lineLimit(1).minimumScaleFactor(0.72)
-        }.frame(maxWidth: .infinity)
+    private func dashboardActionIcon(_ symbol: String, label: String) -> some View {
+        Image(systemName: symbol)
+            .font(.system(size: 17, weight: .semibold))
+            .foregroundStyle(HEMMATheme.warmWhite)
+            .frame(width: 42, height: 42)
+            .background(.ultraThinMaterial, in: Circle())
+            .overlay(Circle().fill(.white.opacity(0.045)))
+            .overlay(Circle().strokeBorder(.white.opacity(0.18), lineWidth: 1))
+            .shadow(color: HEMMATheme.amber.opacity(0.13), radius: 11, y: 4)
+            .contentShape(Circle())
+            .accessibilityLabel(label)
     }
 
     private var automationsSection: some View {
