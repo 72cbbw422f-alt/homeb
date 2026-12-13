@@ -334,21 +334,23 @@ final class HomeKitStore: NSObject, ObservableObject, @preconcurrency HMHomeMana
     /// Ignore invalid values and prefer reachable accessories so one stale sensor cannot mask a live reading.
     var temperatureReadings: [(accessory: HMAccessory, roomName: String, celsius: Double)] {
         homes.flatMap(\.accessories).compactMap { accessory in
-            let rawValue = accessory.services
+            // An accessory can expose more than one temperature characteristic.
+            // Do not let an empty first characteristic hide a later valid reading.
+            let readings = accessory.services
                 .flatMap(\.characteristics)
-                .first(where: { $0.characteristicType == HMCharacteristicTypeCurrentTemperature })?
-                .value
+                .filter { $0.characteristicType == HMCharacteristicTypeCurrentTemperature }
+                .compactMap { characteristic -> Double? in
+                    if let number = characteristic.value as? NSNumber {
+                        return number.doubleValue
+                    }
+                    if let value = characteristic.value as? Double {
+                        return value
+                    }
+                    return nil
+                }
+                .filter { $0.isFinite && (-50.0...100.0).contains($0) }
 
-            let celsius: Double
-            if let number = rawValue as? NSNumber {
-                celsius = number.doubleValue
-            } else if let value = rawValue as? Double {
-                celsius = value
-            } else {
-                return nil
-            }
-
-            guard celsius.isFinite, (-50.0...100.0).contains(celsius) else { return nil }
+            guard let celsius = readings.first else { return nil }
             return (accessory, accessory.room?.name ?? "Hela hemmet", celsius)
         }
         .sorted {
