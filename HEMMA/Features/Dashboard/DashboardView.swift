@@ -107,9 +107,13 @@ struct DashboardView: View {
                 Image("DuskBackground")
                     .resizable()
                     .scaledToFill()
-                    .frame(width: geometry.size.width, height: geometry.size.height * 0.62, alignment: .bottom)
+                    // Place the forest horizon behind the date and sunset row,
+                    // not behind the HomeBoard wordmark. The reference keeps
+                    // the warm sky in the header and the dashboard below dark.
+                    .frame(width: geometry.size.width, height: geometry.size.height * 0.70, alignment: .bottom)
                     .clipped()
                     .frame(maxHeight: .infinity, alignment: .top)
+                    .offset(y: 104)
                     .opacity(imageOpacity)
 
                 LinearGradient(
