@@ -368,8 +368,10 @@ final class HomeKitStore: NSObject, ObservableObject, @preconcurrency HMHomeMana
                     .filter { $0.characteristicType == HMCharacteristicTypeCurrentTemperature }
                     .map { characteristic in
                         let value = characteristic.value.map { String(describing: $0) } ?? "nil"
+                        let unit = characteristic.metadata?.units ?? "okänd enhet"
+                        let format = characteristic.metadata?.format ?? "okänt format"
                         let room = accessory.room?.name ?? "Inget rum"
-                        return "\(accessory.name) · \(room) · \(accessory.isReachable ? "Nås" : "Ej nåbar") · \(value)"
+                        return "\(accessory.name) · \(room) · \(service.serviceType) · \(accessory.isReachable ? "Nås" : "Ej nåbar") · \(value) \(unit) · \(format)"
                     }
             }
         }
