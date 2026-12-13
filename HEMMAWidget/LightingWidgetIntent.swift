@@ -83,9 +83,9 @@ private final class WidgetHomeKitController: NSObject, @preconcurrency HMHomeMan
             let lights = room.accessories.filter {
                 $0.services.contains { $0.serviceType == HMServiceTypeLightbulb }
             }
-            if !lights.isEmpty {
-                let isOn = lights.allSatisfy { powerCharacteristic(for: $0)?.value as? Bool == true }
-                LightingStatusStore.save(isOn, kind: "room", name: room.name)
+            let states = lights.compactMap { powerCharacteristic(for: $0)?.value as? Bool }
+            if !lights.isEmpty && states.count == lights.count {
+                LightingStatusStore.save(states.allSatisfy { $0 }, kind: "room", name: room.name)
             }
         }
 
