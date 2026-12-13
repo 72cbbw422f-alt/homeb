@@ -172,7 +172,15 @@ struct DashboardView: View {
             Button { withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo("rooms", anchor: .top) } } label: { compactStatusCard(symbol: "lightbulb.fill", value: homeStore.isAuthorized ? "\(lightsOn)" : "—", title: "Lampor tända", highlighted: lightsOn > 0) }.buttonStyle(.plain)
             Button { withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo("automations", anchor: .top) } } label: { compactStatusCard(symbol: "square.stack.3d.up.fill", value: homeStore.isAuthorized ? "\(activeAutomations.count)" : "—", title: "Automationer aktiva") }.buttonStyle(.plain)
             Button { homeStore.requestFreshLightingStates(); Task { await weatherService.refresh() } } label: { compactStatusCard(symbol: "thermometer.medium", value: homeStore.isAuthorized ? temperatureText : "—", title: "Inomhus") }.buttonStyle(.plain)
-            NavigationLink { SettingsView() } label: { compactStatusCard(symbol: homeStore.isAuthorized ? "checkmark.circle.fill" : "house.fill", value: homeStore.isAuthorized ? homeStore.homeHubStatus : "—", title: "Allt ok", symbolColor: homeStore.isAuthorized ? .green : HEMMATheme.amber) }.buttonStyle(.plain)
+            NavigationLink { SettingsView() } label: {
+                let hubConnected = homeStore.isAuthorized && homeStore.homeHubStatus == "Ansluten"
+                compactStatusCard(
+                    symbol: hubConnected ? "checkmark.circle.fill" : "exclamationmark.triangle.fill",
+                    value: homeStore.isAuthorized ? homeStore.homeHubStatus : "—",
+                    title: "Hemstatus",
+                    symbolColor: hubConnected ? .green : HEMMATheme.amber
+                )
+            }.buttonStyle(.plain)
         }
     }
 
