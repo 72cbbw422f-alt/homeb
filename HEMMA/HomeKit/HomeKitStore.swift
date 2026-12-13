@@ -359,6 +359,22 @@ final class HomeKitStore: NSObject, ObservableObject, @preconcurrency HMHomeMana
         }
     }
 
+    /// Diagnostic snapshot for HomeKit temperature discovery.
+    /// This deliberately reports what HomeKit exposes instead of guessing why a reading is missing.
+    var temperatureDiagnostics: [String] {
+        homes.flatMap(\.accessories).flatMap { accessory in
+            accessory.services.flatMap { service in
+                service.characteristics
+                    .filter { $0.characteristicType == HMCharacteristicTypeCurrentTemperature }
+                    .map { characteristic in
+                        let value = characteristic.value.map { String(describing: $0) } ?? "nil"
+                        let room = accessory.room?.name ?? "Inget rum"
+                        return "\(accessory.name) · \(room) · \(accessory.isReachable ? "Nås" : "Ej nåbar") · \(value)"
+                    }
+            }
+        }
+    }
+
     var homeHubName: String {
         homes.flatMap(\.accessories).first(where: { $0.name.localizedCaseInsensitiveCompare("Hemmabio") == .orderedSame })?.name ?? "Apple TV"
     }
