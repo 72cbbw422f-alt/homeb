@@ -1,5 +1,6 @@
 import SwiftUI
 import HomeKit
+import UIKit
 
 struct DashboardView: View {
     @EnvironmentObject private var homeStore: HomeKitStore
@@ -165,22 +166,23 @@ struct DashboardView: View {
         .frame(maxWidth: .infinity, minHeight: 104, alignment: .leading)
         .padding(.horizontal, 11).padding(.vertical, 12)
         .background {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(.ultraThinMaterial)
-                .overlay {
-                    // A restrained glass tint: keep the photo visible through the card.
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .fill(LinearGradient(
-                            colors: [
-                                Color.white.opacity(0.16),
-                                Color.white.opacity(0.045),
-                                Color.orange.opacity(0.055),
-                                Color.black.opacity(0.015)
-                            ],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ))
-                }
+            ZStack {
+                // Use UIKit's real backdrop blur so the sunset is visibly refracted
+                // through the card instead of relying on SwiftUI material fallback.
+                HomeBoardGlassBlur()
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(LinearGradient(
+                        colors: [
+                            Color.white.opacity(0.105),
+                            Color.white.opacity(0.035),
+                            Color.orange.opacity(0.075),
+                            Color.black.opacity(0.025)
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ))
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
         .overlay {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
@@ -653,5 +655,18 @@ struct DashboardView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(14)
             .background(HEMMATheme.surface, in: RoundedRectangle(cornerRadius: 16))
+    }
+}
+
+
+private struct HomeBoardGlassBlur: UIViewRepresentable {
+    func makeUIView(context: Context) -> UIVisualEffectView {
+        UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterialDark))
+    }
+
+    func updateUIView(_ uiView: UIVisualEffectView, context: Context) {
+        if uiView.effect == nil {
+            uiView.effect = UIBlurEffect(style: .systemUltraThinMaterialDark)
+        }
     }
 }
