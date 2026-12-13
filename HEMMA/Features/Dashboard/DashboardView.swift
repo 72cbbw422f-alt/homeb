@@ -39,7 +39,7 @@ struct DashboardView: View {
                         }
                     }
                     .padding(.horizontal, 18)
-                    .padding(.top, 12)
+                    .padding(.top, 28)
                     .padding(.bottom, 38)
                     .frame(maxWidth: 700)
                     .frame(maxWidth: .infinity)
@@ -159,8 +159,8 @@ struct DashboardView: View {
     private func compactStatusCard(symbol: String, value: String, title: String, highlighted: Bool = false, symbolColor: Color = HEMMATheme.amber) -> some View {
         VStack(alignment: .leading, spacing: 7) {
             Image(systemName: symbol).font(.system(size: 21, weight: .semibold)).foregroundStyle(symbolColor).shadow(color: highlighted ? Color.orange.opacity(0.55) : .clear, radius: 7)
-            Text(value).font(.system(size: 23, weight: .bold, design: .rounded).monospacedDigit()).foregroundStyle(HEMMATheme.warmWhite).lineLimit(1).minimumScaleFactor(0.65)
-            Text(title).font(.system(size: 10, weight: .semibold)).foregroundStyle(HEMMATheme.secondaryText).lineLimit(1).minimumScaleFactor(0.7)
+            Text(value).font(.system(size: 21, weight: .bold, design: .rounded).monospacedDigit()).foregroundStyle(HEMMATheme.warmWhite).lineLimit(1).minimumScaleFactor(0.52).allowsTightening(true)
+            Text(title).font(.system(size: 9, weight: .semibold)).foregroundStyle(HEMMATheme.secondaryText).lineLimit(1).minimumScaleFactor(0.55).allowsTightening(true)
         }
         .frame(maxWidth: .infinity, minHeight: 104, alignment: .leading)
         .padding(.horizontal, 11).padding(.vertical, 12)
