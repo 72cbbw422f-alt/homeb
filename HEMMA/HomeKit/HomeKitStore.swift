@@ -399,15 +399,15 @@ final class HomeKitStore: NSObject, ObservableObject, @preconcurrency HMHomeMana
 
     /// Full accessory/service inventory for diagnosing sensors that don't publish CurrentTemperature.
     var homeKitInventoryDiagnostics: [String] {
-        homes.flatMap(\\.accessories).flatMap { accessory in
+        homes.flatMap(\.accessories).flatMap { accessory in
             accessory.services.map { service in
                 let characteristics = service.characteristics.map { characteristic in
                     let value = characteristic.value.map { String(describing: $0) } ?? "nil"
                     let readable = characteristic.properties.contains(HMCharacteristicPropertyReadable) ? "R" : "-"
                     let writable = characteristic.properties.contains(HMCharacteristicPropertyWritable) ? "W" : "-"
-                    return "\\(characteristic.localizedDescription)[\\(characteristic.characteristicType)]{\\(readable)\\(writable)}=\\(value)"
+                    return "\(characteristic.localizedDescription)[\(characteristic.characteristicType)]{\(readable)\(writable)}=\(value)"
                 }.joined(separator: ", ")
-                return "\\(accessory.name) · \\(accessory.room?.name ?? "Inget rum") · \\(service.name) [\\(service.serviceType)] · \\(accessory.isReachable ? "Nås" : "Ej nåbar") · \\(characteristics)"
+                return "\(accessory.name) · \(accessory.room?.name ?? "Inget rum") · \(service.name) [\(service.serviceType)] · \(accessory.isReachable ? "Nås" : "Ej nåbar") · \(characteristics)"
             }
         }
     }
