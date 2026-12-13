@@ -11,18 +11,12 @@ struct DashboardView: View {
         homeStore.automations.filter { $0.trigger.isEnabled }
     }
     private var temperatureText: String {
-        if let reading = homeStore.temperatureReadings.first {
-            return String(format: "%.1f°", reading.celsius)
-        }
-        if let value = homeStore.shortcutTemperatureCelsius {
-            return String(format: "%.1f°", value)
-        }
-        return "—"
+        guard let reading = homeStore.temperatureReadings.first else { return "Ej installerad" }
+        return String(format: "%.1f°", reading.celsius)
     }
     private var temperatureSourceText: String {
-        if let reading = homeStore.temperatureReadings.first { return reading.roomName }
-        if homeStore.shortcutTemperatureCelsius != nil { return "HomePod mini · \\(homeStore.shortcutClimateRoom)" }
-        return "Ingen givare"
+        guard let reading = homeStore.temperatureReadings.first else { return "Temperaturgivare saknas" }
+        return reading.roomName
     }
     private var rooms: [HMRoom] {
         homeStore.homes.flatMap(homeStore.visibleRooms(in:))
@@ -172,40 +166,23 @@ struct DashboardView: View {
         .frame(maxWidth: .infinity, minHeight: 104, alignment: .leading)
         .padding(.horizontal, 11).padding(.vertical, 12)
         .background {
-            ZStack {
-                // Use UIKit's real backdrop blur so the sunset is visibly refracted
-                // through the card instead of relying on SwiftUI material fallback.
-                RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.ultraThinMaterial)
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(LinearGradient(
-                        colors: [
-                            Color.white.opacity(0.075),
-                            Color.white.opacity(0.018),
-                            Color.orange.opacity(0.045),
-                            Color.black.opacity(0.008)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ))
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        }
-        .overlay {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(
-                    LinearGradient(
-                        colors: [.white.opacity(0.72), .white.opacity(0.13), .white.opacity(0.36)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ),
-                    lineWidth: 1
-                )
+                .fill(.ultraThinMaterial)
+                .environment(\.colorScheme, .light)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .fill(Color(red: 0.055, green: 0.075, blue: 0.12).opacity(0.16))
+                }
+                .overlay {
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .strokeBorder(.white.opacity(0.30), lineWidth: 0.8)
+                }
         }
         .overlay(alignment: .top) {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(LinearGradient(colors: [.white.opacity(0.20), .clear], startPoint: .top, endPoint: .bottom))
+            Capsule()
+                .fill(.white.opacity(0.14))
                 .frame(height: 1)
-                .padding(.horizontal, 18)
+                .padding(.horizontal, 20)
         }
         .shadow(color: highlighted ? Color.orange.opacity(0.20) : HEMMATheme.amber.opacity(0.07), radius: highlighted ? 18 : 12, y: 6)
     }
