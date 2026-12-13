@@ -68,13 +68,13 @@ struct SettingsView: View {
                     }
 
                     Divider().overlay(HEMMATheme.secondaryText.opacity(0.25))
-                    Text("HomeKit-inventering · \\(store.homeKitInventoryDiagnostics.count) tjänster")
+                    Text("HomeKit-inventering · \(store.homeKitInventoryDiagnostics.count) tjänster")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(HEMMATheme.warmWhite)
                     Text("Här visas vilka egenskaper varje tillbehör faktiskt delar med HomeBoard. Leta särskilt efter temperatur, sensor eller Climate.")
                         .font(.footnote)
                         .foregroundStyle(HEMMATheme.secondaryText)
-                    ForEach(Array(store.homeKitInventoryDiagnostics.prefix(30).enumerated()), id: \\.offset) { _, item in
+                    ForEach(Array(store.homeKitInventoryDiagnostics.prefix(30).enumerated()), id: \.offset) { _, item in
                         Text(item)
                             .font(.system(size: 10, design: .monospaced))
                             .foregroundStyle(HEMMATheme.secondaryText)
