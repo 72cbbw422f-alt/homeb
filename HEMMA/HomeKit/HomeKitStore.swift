@@ -48,9 +48,13 @@ final class HomeKitStore: NSObject, ObservableObject, @preconcurrency HMHomeMana
         refreshHomes(manager)
     }
 
-    func accessory(_ accessory: HMAccessory, service: HMService, didUpdateValueFor characteristic: HMCharacteristic) {
-        if characteristic.characteristicType == HMCharacteristicTypePowerState { persistWidgetLightingStates() }
-        revision += 1
+    nonisolated func accessory(_ accessory: HMAccessory, service: HMService, didUpdateValueFor characteristic: HMCharacteristic) {
+        let isPowerState = characteristic.characteristicType == HMCharacteristicTypePowerState
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            if isPowerState { self.persistWidgetLightingStates() }
+            self.revision += 1
+        }
     }
 
     func accessory(_ accessory: HMAccessory, didUpdateReachability reachable: Bool) {
