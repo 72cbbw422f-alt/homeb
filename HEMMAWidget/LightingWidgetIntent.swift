@@ -14,6 +14,10 @@ enum LightingStatusStore {
     static func value(kind: String, name: String) -> Bool? {
         UserDefaults(suiteName: suiteName)?.object(forKey: key(kind: kind, name: name)) as? Bool
     }
+
+    static func remove(kind: String, name: String) {
+        UserDefaults(suiteName: suiteName)?.removeObject(forKey: key(kind: kind, name: name))
+    }
 }
 
 struct ToggleWidgetLightIntent: AppIntent {
@@ -90,8 +94,8 @@ private final class WidgetHomeKitController: NSObject, @preconcurrency HMHomeMan
                 $0.name.localizedCaseInsensitiveCompare(name) == .orderedSame &&
                 $0.services.contains { $0.serviceType == HMServiceTypeLightbulb }
             }) else { throw WidgetLightingError.notFound(name) }
-            try await toggle(accessory)
-            let newState = powerCharacteristic(for: accessory)?.value as? Bool ?? false
+            let newState = try await toggle(accessory)
+            // Persist the confirmed target only after HomeKit acknowledges the write.
             LightingStatusStore.save(newState, kind: "device", name: accessory.name)
             return
         }
@@ -105,11 +109,23 @@ private final class WidgetHomeKitController: NSObject, @preconcurrency HMHomeMan
             $0.services.contains { $0.serviceType == HMServiceTypeLightbulb }
         }
         guard !lights.isEmpty else { throw WidgetLightingError.noLights(name) }
-        let turnOn = !lights.allSatisfy { powerCharacteristic(for: $0)?.value as? Bool == true }
-        for light in lights where light.isReachable {
+        guard lights.allSatisfy(\.isReachable) else {
+            throw WidgetLightingError.unavailable(room.name)
+        }
+        let currentStates = lights.compactMap { powerCharacteristic(for: $0)?.value as? Bool }
+        guard currentStates.count == lights.count else {
+            throw WidgetLightingError.unavailable(room.name)
+        }
+
+        let turnOn = !currentStates.allSatisfy { $0 }
+        // Invalidate the room snapshot before a multi-device operation. If one
+        // write fails, the widget must not keep showing an old or assumed state.
+        LightingStatusStore.remove(kind: "room", name: room.name)
+        for light in lights {
             try await write(turnOn, to: light)
             LightingStatusStore.save(turnOn, kind: "device", name: light.name)
         }
+        // Publish the room state only after every light acknowledged its write.
         LightingStatusStore.save(turnOn, kind: "room", name: room.name)
     }
 
@@ -135,12 +151,14 @@ private final class WidgetHomeKitController: NSObject, @preconcurrency HMHomeMan
         }
     }
 
-    private func toggle(_ accessory: HMAccessory) async throws {
+    private func toggle(_ accessory: HMAccessory) async throws -> Bool {
         guard accessory.isReachable, let characteristic = powerCharacteristic(for: accessory),
               let current = characteristic.value as? Bool else {
             throw WidgetLightingError.unavailable(accessory.name)
         }
-        try await write(!current, to: accessory)
+        let target = !current
+        try await write(target, to: accessory)
+        return target
     }
 
     private func powerCharacteristic(for accessory: HMAccessory) -> HMCharacteristic? {
