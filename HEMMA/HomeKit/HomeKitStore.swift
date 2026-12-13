@@ -329,19 +329,34 @@ final class HomeKitStore: NSObject, ObservableObject, @preconcurrency HMHomeMana
         homes.flatMap(\.accessories).filter(isLight)
     }
 
-    /// Current indoor readings exposed by HomeKit temperature-sensor services.
-    /// Values remain tied to their actual accessory and room; no synthetic rooms or averages.
+    /// Current indoor readings exposed by HomeKit accessories.
+    /// Search every service: thermostats and other accessories may expose CurrentTemperature too.
+    /// Ignore invalid values and prefer reachable accessories so one stale sensor cannot mask a live reading.
     var temperatureReadings: [(accessory: HMAccessory, roomName: String, celsius: Double)] {
-        homes.flatMap(\.accessories).compactMap { accessory in
-            // Temperature can be exposed by a dedicated sensor OR by a thermostat service.
-            // Search every service for CurrentTemperature instead of assuming one service type.
-            guard let characteristic = accessory.services
-                .flatMap(\.characteristics)
-                .first(where: { $0.characteristicType == HMCharacteristicTypeCurrentTemperature }),
-                  let value = characteristic.value as? NSNumber else { return nil }
-            return (accessory, accessory.room?.name ?? "Hela hemmet", value.doubleValue)
+        homes.flatMap(\\.accessories).compactMap { accessory in
+            let rawValue = accessory.services
+                .flatMap(\\.characteristics)
+                .first(where: { $0.characteristicType == HMCharacteristicTypeCurrentTemperature })?
+                .value
+
+            let celsius: Double
+            if let number = rawValue as? NSNumber {
+                celsius = number.doubleValue
+            } else if let value = rawValue as? Double {
+                celsius = value
+            } else {
+                return nil
+            }
+
+            guard celsius.isFinite, (-50.0...100.0).contains(celsius) else { return nil }
+            return (accessory, accessory.room?.name ?? "Hela hemmet", celsius)
         }
-        .sorted { $0.roomName.localizedCaseInsensitiveCompare($1.roomName) == .orderedAscending }
+        .sorted {
+            if $0.accessory.isReachable != $1.accessory.isReachable {
+                return $0.accessory.isReachable
+            }
+            return $0.roomName.localizedCaseInsensitiveCompare($1.roomName) == .orderedAscending
+        }
     }
 
     var homeHubName: String {
