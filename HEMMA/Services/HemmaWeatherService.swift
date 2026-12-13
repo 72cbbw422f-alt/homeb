@@ -3,7 +3,7 @@ import CoreLocation
 import Foundation
 import WeatherKit
 
-struct HemmaWeatherSnapshot {
+struct HemmaWeatherSnapshot: Codable {
     let temperature: Double
     let windSpeed: Double
     let symbol: String
@@ -23,6 +23,14 @@ final class HemmaWeatherService: ObservableObject {
     // This does not request or track the user's device location.
     private let homeLocation = CLLocation(latitude: 61.728, longitude: 17.105)
     private let service = WeatherService.shared
+    private let snapshotCacheKey = "homeboard.weather.snapshot.v1"
+
+    init() {
+        if let cached = UserDefaults.standard.data(forKey: snapshotCacheKey),
+           let savedSnapshot = try? JSONDecoder().decode(HemmaWeatherSnapshot.self, from: cached) {
+            snapshot = savedSnapshot
+        }
+    }
 
     func refresh() async {
         guard !isLoading else { return }
@@ -48,6 +56,9 @@ final class HemmaWeatherService: ObservableObject {
                 sunrise: today?.sun.sunrise ?? solar.sunrise,
                 sunset: today?.sun.sunset ?? solar.sunset
             )
+            if let encoded = try? JSONEncoder().encode(snapshot) {
+                UserDefaults.standard.set(encoded, forKey: snapshotCacheKey)
+            }
             errorMessage = nil
         } catch {
             // Keep the last successful snapshot visible during temporary outages.
