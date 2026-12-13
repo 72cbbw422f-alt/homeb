@@ -18,6 +18,7 @@ final class HemmaWeatherService: ObservableObject {
     @Published private(set) var snapshot: HemmaWeatherSnapshot?
     @Published private(set) var isLoading = false
     @Published private(set) var errorMessage: String?
+    @Published private(set) var attribution: WeatherAttribution?
 
     // HomeBoard currently uses Hudiksvall as its fixed home location.
     // This does not request or track the user's device location.
@@ -36,6 +37,10 @@ final class HemmaWeatherService: ObservableObject {
         guard !isLoading else { return }
         isLoading = true
         defer { isLoading = false }
+
+        if attribution == nil {
+            attribution = try? await service.attribution
+        }
 
         do {
             let weather = try await service.weather(for: homeLocation)
