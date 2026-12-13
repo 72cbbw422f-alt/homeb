@@ -164,6 +164,18 @@ struct DashboardView: View {
             }
             .font(.caption.weight(.medium))
             .padding(.top, 7)
+
+            if weatherService.snapshot != nil {
+                HStack(spacing: 3) {
+                    Text("Väder från")
+                        .foregroundStyle(HEMMATheme.warmWhite.opacity(0.58))
+                    Link("Apple Weather", destination: WeatherService.shared.attribution.legalPageURL)
+                        .foregroundStyle(HEMMATheme.warmWhite.opacity(0.72))
+                        .underline()
+                }
+                .font(.system(size: 9, weight: .medium))
+                .accessibilityLabel("Väder från Apple Weather. Öppna information om väderkällor.")
+            }
         }
     }
 
