@@ -122,6 +122,7 @@ struct DashboardView: View {
             Text(Date.now.formatted(.dateTime.day().month(.wide).locale(Locale(identifier: "sv_SE"))).capitalized)
                 .font(.system(size: 23, weight: .semibold, design: .rounded))
                 .foregroundStyle(HEMMATheme.warmWhite.opacity(0.9))
+            // Weather is intentionally removed from the dashboard; only local sunset time remains.
             HStack(spacing: 8) {
                 Spacer(minLength: 4)
                 let fallbackSolar = HemmaWeatherService.solarEvents(for: .now, latitude: 61.728, longitude: 17.105)
