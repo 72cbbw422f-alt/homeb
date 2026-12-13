@@ -58,6 +58,9 @@ final class HomeKitStore: NSObject, ObservableObject, @preconcurrency HMHomeMana
     }
 
     func accessory(_ accessory: HMAccessory, didUpdateReachability reachable: Bool) {
+        // Reachability changes invalidate cached widget state just as much as
+        // a missing characteristic value; never leave an old on/off value visible.
+        persistWidgetLightingStates()
         revision += 1
     }
 
