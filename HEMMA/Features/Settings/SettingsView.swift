@@ -66,6 +66,20 @@ struct SettingsView: View {
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(HEMMATheme.amber)
                     }
+
+                    Divider().overlay(HEMMATheme.secondaryText.opacity(0.25))
+                    Text("HomeKit-inventering · \\(store.homeKitInventoryDiagnostics.count) tjänster")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(HEMMATheme.warmWhite)
+                    Text("Här visas vilka egenskaper varje tillbehör faktiskt delar med HomeBoard. Leta särskilt efter temperatur, sensor eller Climate.")
+                        .font(.footnote)
+                        .foregroundStyle(HEMMATheme.secondaryText)
+                    ForEach(Array(store.homeKitInventoryDiagnostics.prefix(30).enumerated()), id: \\.offset) { _, item in
+                        Text(item)
+                            .font(.system(size: 10, design: .monospaced))
+                            .foregroundStyle(HEMMATheme.secondaryText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 .padding(18)
                 .background(HEMMATheme.surface, in: RoundedRectangle(cornerRadius: HEMMATheme.cardRadius))
