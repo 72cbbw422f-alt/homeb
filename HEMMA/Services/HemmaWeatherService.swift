@@ -42,6 +42,12 @@ final class HemmaWeatherService: ObservableObject {
     /// Refresh automatically when the app returns to the foreground,
     /// but avoid unnecessary WeatherKit requests during short app switches.
     func refreshIfNeeded(maxAge: TimeInterval = 15 * 60) async {
+        // A recent cached snapshot can skip the weather request, but the
+        // mandatory WeatherKit attribution must still be loaded independently.
+        if attribution == nil {
+            attribution = try? await service.attribution
+        }
+
         if let updatedAt = snapshot?.updatedAt,
            Date().timeIntervalSince(updatedAt) < maxAge {
             return
