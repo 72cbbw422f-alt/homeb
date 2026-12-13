@@ -144,21 +144,38 @@ final class HemmaWeatherService: ObservableObject {
         return (event(isSunrise: true), event(isSunrise: false))
     }
 
+    /// Map SNOW1g symbol codes (1–27) to their documented weather conditions.
+    /// Keep shower symbols separate from continuous precipitation; the codes are
+    /// not grouped by broad precipitation type.
     private static func condition(for code: Int) -> (symbol: String, description: String) {
         switch code {
         case 1: return ("sun.max.fill", "Klart")
         case 2: return ("sun.max", "Nästan klart")
         case 3: return ("cloud.sun.fill", "Växlande molnighet")
-        case 4: return ("cloud.sun", "Halvklart")
-        case 5: return ("cloud.fill", "Molnigt")
+        case 4: return ("cloud.sun", "Molnigt")
+        case 5: return ("cloud.fill", "Mycket molnigt")
         case 6: return ("smoke.fill", "Mulet")
         case 7: return ("cloud.fog.fill", "Dimma")
-        case 8, 9: return ("cloud.drizzle.fill", "Regnskurar")
-        case 10: return ("cloud.rain.fill", "Regn")
-        case 11, 12: return ("cloud.heavyrain.fill", "Kraftigt regn")
-        case 13, 14: return ("cloud.sleet.fill", "Snöblandat")
-        case 15, 16, 17: return ("cloud.snow.fill", "Snöbyar")
-        case 18, 19, 20: return ("cloud.bolt.rain.fill", "Åska")
+        case 8: return ("cloud.drizzle.fill", "Lätta regnskurar")
+        case 9: return ("cloud.rain.fill", "Regnskurar")
+        case 10: return ("cloud.heavyrain.fill", "Kraftiga regnskurar")
+        case 11: return ("cloud.bolt.rain.fill", "Åskskurar")
+        case 12: return ("cloud.sleet.fill", "Lätta snöblandade skurar")
+        case 13: return ("cloud.sleet.fill", "Snöblandade skurar")
+        case 14: return ("cloud.sleet.fill", "Kraftiga snöblandade skurar")
+        case 15: return ("cloud.snow.fill", "Lätta snöbyar")
+        case 16: return ("cloud.snow.fill", "Snöbyar")
+        case 17: return ("cloud.snow.fill", "Kraftiga snöbyar")
+        case 18: return ("cloud.drizzle.fill", "Lätt regn")
+        case 19: return ("cloud.rain.fill", "Regn")
+        case 20: return ("cloud.heavyrain.fill", "Kraftigt regn")
+        case 21: return ("cloud.bolt.rain.fill", "Åska")
+        case 22: return ("cloud.sleet.fill", "Lätt snöblandat regn")
+        case 23: return ("cloud.sleet.fill", "Snöblandat regn")
+        case 24: return ("cloud.sleet.fill", "Kraftigt snöblandat regn")
+        case 25: return ("cloud.snow.fill", "Lätt snöfall")
+        case 26: return ("cloud.snow.fill", "Snöfall")
+        case 27: return ("cloud.snow.fill", "Kraftigt snöfall")
         default: return ("cloud.fill", "Väderprognos")
         }
     }
