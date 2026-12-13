@@ -44,13 +44,15 @@ SwiftUI screens -> Feature/domain layer -> HomeKit adapter -> Apple Home (includ
 - Favorite rooms, persisted locally and surfaced on the dashboard.
 - Widget with room buttons and a prominent all-lights action, once entitlement and widget execution are validated.
 
-## Widget proof of concept (implemented)
-- The first WidgetKit extension is in `HEMMAWidget/HEMMAWidget.swift` and supports small and medium system widgets.
-- The widget is intentionally a deep link, not a false direct-control surface: it opens `hemma://lights/toggle` and clearly labels the action as opening HEMMA.
-- `RootView` receives that URL, waits for HomeKit initialization and authorization, then invokes the existing `HomeKitStore.setAllLights` command path. HomeKit errors remain visible in the app.
-- The widget extension is embedded into the main app by XcodeGen. CI now verifies that `HEMMAWidget.appex` is present in the built app and has the WidgetKit extension point before packaging.
-- This is a functional first step, but not yet a verified on-device widget. Confirm installation, widget gallery visibility, deep-link delivery, HomeKit authorization and actual light response on a physical iPhone after signing the IPA.
-- The first iteration opens the app by design. Direct interactive App Intents and room-specific widget controls remain deferred until the complete signed-device flow is validated.
+## Widget implementation (current code; device validation pending)
+- The WidgetKit extension is in `HEMMAWidget/HEMMAWidget.swift` and provides medium and large lighting shortcut widgets.
+- Each widget button invokes `ToggleWidgetLightIntent` directly. The intent is compiled into both the app and widget extension; the extension implementation currently sets `openAppWhenRun = false` and uses its own `HMHomeManager` controller to perform HomeKit writes.
+- The app target adds `ForegroundContinuableIntent` conformance in `HEMMA/App/WidgetIntentForegroundMode.swift`. Do not describe the current widget as a deep link: the active widget buttons are App Intent buttons, not URL buttons.
+- Widget status is shared through the `group.se.hemma.shared` App Group suite. The main app refreshes and publishes observed light states; the widget intent also refreshes snapshots and requests a timeline reload after successful actions.
+- A single-device status is written to the shared store only after its HomeKit write completes. For a room action, every light must be reachable and have a readable state before the operation starts. The room snapshot is invalidated before the multi-light write and is published as the requested state only after every write succeeds. A failed or partial operation must not be presented as a confirmed room state.
+- CI verifies that the widget extension is embedded in the built app and has the WidgetKit extension point. This is a packaging check, not proof that widget actions work on a physical device.
+- Physical-device validation is still required for widget gallery visibility, App Group entitlement/signing, HomeKit authorization in the widget execution process, actual accessory writes, failure handling and timeline refresh. Until that is completed, do not claim that the widget is production-verified.
+
 
 ## Explicitly deferred
 - Matter commissioning / pairing.
@@ -60,19 +62,14 @@ SwiftUI screens -> Feature/domain layer -> HomeKit adapter -> Apple Home (includ
 - Complex automation authoring.
 - Apple Watch app.
 
-## Widget implementation constraints (checked against Apple App Intents and WidgetKit documentation, November 2026)
-- CI baseline verified from build logs: Xcode 16.4, iOS 18.5 SDK, deployment target iOS 17.0. The current CI SDK predates the newer `supportedModes` runtime API documented in Apple's 2026 App Intents updates. Do not add code using that API until the CI toolchain is upgraded and verified; use the deployment-compatible behavior available in the selected SDK for the proof of concept.
-- Interactive widget buttons and toggles invoke App Intents. The intent's asynchronous `perform()` must finish the action and persist any data needed by the next timeline before returning. WidgetKit guarantees a timeline reload after a button or toggle interaction.
-- Widget extension code runs in a separate process. App Intent code in the main app bundle can run in the app process; code in an App Intents extension or Widget extension always runs in the background. `supportedModes` expresses preferred runtime modes but is not a guarantee and cannot override extension runtime restrictions.
-- For the verified Xcode 16.4 / iOS 18.5 SDK baseline, Apple's interactive-widget guide uses `openAppWhenRun = true` when an App Intent must execute in the app process. The intent implementation must be included in both the app and widget extension targets. This API is deprecated in newer SDKs, so isolate it behind a small compatibility layer if the toolchain is upgraded. Do not use the newer `supportedModes` or `allowedExecutionTargets` APIs until the CI SDK supports the exact declarations and availability we need; the latter is documented as beta in current Apple references.
-- A widget `Button` is a good fit for an all-lights action because it doesn't display a persistent on/off state. A widget `Toggle` updates optimistically before its intent finishes; if used, the intent must reconcile the displayed state with the confirmed HomeKit result or restore the prior state and show an error after failure. Do not treat the optimistic animation as proof of a successful HomeKit write.
-- On this project's Xcode 16.4 baseline, the documented route for a widget intent to execute HomeKit work in the app process foregrounds HEMMA. This is the first proof-of-concept route because the existing HomeKitStore and authorization already live in the app. A silent background widget action is a separate architecture and must not be claimed until it is proven against the actual SDK, HomeKit authorization and sideloaded build.
-- WidgetKit Control widgets have their own execution rules: their action runs in the widget extension's background process. Do not assume `supportedModes` can move a Control widget action into the app process.
-- Before choosing a standard interactive widget versus a Control widget, build a minimal proof of concept using the exact CI Xcode SDK and test a real HomeKit write on a physical iPhone with the intended sideload signing profile. If the process cannot access HomeKit reliably, the widget must open HEMMA rather than report a false success.
-- Widget timeline content must not imply a live HomeKit state unless it has been read from an authorized HomeKit manager. Unknown or stale values must be labelled as such.
-- Keep the first widget iteration conservative: prove an end-to-end all-lights action and confirmed result before adding room-specific controls.
-- App Group storage is not assumed for the sideload build. Do not make it a prerequisite until its signing and provisioning implications are validated for the distribution route.
+## Widget validation constraints
+- Keep the CI Xcode 16.4 / iOS 18.5 SDK and iOS 17 deployment target as the compatibility baseline until the workflow is deliberately upgraded and verified.
+- App Intent execution differs between the main app and widget extension. The current source deliberately has separate target membership and runtime behavior; do not replace it with a deep-link design or newer App Intents APIs without a minimal build-and-device test against the actual CI SDK.
+- App Group access depends on matching entitlements and signing in both targets. A successful compile or embedded-extension check does not validate the entitlement on a sideloaded device.
 - HomeKit authorization is determined from `HMHomeManager.authorizationStatus`; never infer authorization merely because the homes callback ran.
+- Widget state is a cached presentation snapshot, not a live HomeKit connection. Unknown, stale or failed values must never be shown as confirmed off or confirmed on.
+- Before calling widget control stable, test a real light and a multi-light room on a physical iPhone, including unreachable accessories, a failed write, app termination, HomeKit permission denial and a widget timeline refresh.
+
 
 ### Apple documentation reviewed
 - [Adopting App Intents to support system experiences](https://developer.apple.com/documentation/appintents/adopting-app-intents-to-support-system-experiences)
