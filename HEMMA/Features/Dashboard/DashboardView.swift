@@ -4,6 +4,7 @@ import HomeKit
 
 struct DashboardView: View {
     @EnvironmentObject private var homeStore: HomeKitStore
+    @Environment(\.scenePhase) private var scenePhase
     @StateObject private var weatherService = HemmaWeatherService()
 
     private var lights: [HMAccessory] { homeStore.lightAccessories }
@@ -61,7 +62,11 @@ struct DashboardView: View {
                 }
             }
         }
-        .task { await weatherService.refresh() }
+        .task { await weatherService.refreshIfNeeded() }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            Task { await weatherService.refreshIfNeeded() }
+        }
     }
 
 
