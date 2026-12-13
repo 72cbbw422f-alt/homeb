@@ -3,7 +3,6 @@ import HomeKit
 
 struct DashboardView: View {
     @EnvironmentObject private var homeStore: HomeKitStore
-    @Environment(\.scenePhase) private var scenePhase
 
     private var lights: [HMAccessory] { homeStore.lightAccessories }
     private var lightsOn: Int { lights.filter { homeStore.powerState(for: $0) == true }.count }
@@ -126,7 +125,7 @@ struct DashboardView: View {
             HStack(spacing: 8) {
                 Spacer(minLength: 4)
                 let fallbackSolar = HemmaWeatherService.solarEvents(for: .now, latitude: 61.728, longitude: 17.105)
-                let sunset = weatherService.snapshot?.sunset ?? fallbackSolar.sunset
+                let sunset = fallbackSolar.sunset
                 Image(systemName: "sunset.fill").foregroundStyle(HEMMATheme.amber)
                 Text(sunset.formatted(date: .omitted, time: .shortened))
                     .foregroundStyle(HEMMATheme.warmWhite)
