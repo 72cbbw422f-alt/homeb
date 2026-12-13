@@ -163,13 +163,13 @@ struct DashboardView: View {
         .frame(maxWidth: .infinity, minHeight: 104, alignment: .leading)
         .padding(.horizontal, 11).padding(.vertical, 12)
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .background(HEMMATheme.surface.opacity(highlighted ? 0.43 : 0.25), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(HEMMATheme.surface.opacity(highlighted ? 0.20 : 0.07), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(LinearGradient(colors: [highlighted ? Color.orange.opacity(0.25) : HEMMATheme.amber.opacity(0.11), .white.opacity(0.045), .clear], startPoint: .topLeading, endPoint: .bottomTrailing))
+                .fill(LinearGradient(colors: [highlighted ? Color(red: 1.0, green: 0.43, blue: 0.10).opacity(0.30) : HEMMATheme.amber.opacity(0.16), .white.opacity(0.075), .clear], startPoint: .topLeading, endPoint: .bottomTrailing))
                 .allowsHitTesting(false)
         }
-        .overlay { RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(highlighted ? HEMMATheme.amber.opacity(0.44) : .white.opacity(0.16), lineWidth: 1) }
+        .overlay { RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(highlighted ? HEMMATheme.amber.opacity(0.62) : .white.opacity(0.22), lineWidth: 1) }
         .shadow(color: highlighted ? Color.orange.opacity(0.20) : HEMMATheme.amber.opacity(0.07), radius: highlighted ? 18 : 12, y: 6)
     }
     private func statusCard(symbol: String, value: String, title: String, detail: String, highlighted: Bool = false) -> some View {
