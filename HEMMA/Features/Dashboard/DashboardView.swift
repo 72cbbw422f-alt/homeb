@@ -70,19 +70,19 @@ struct DashboardView: View {
                 Image("DuskBackground")
                     .resizable()
                     .scaledToFill()
-                    .frame(width: geometry.size.width, height: geometry.size.height * 1.18, alignment: .top)
+                    .frame(width: geometry.size.width, height: geometry.size.height * 1.30, alignment: .top)
                     .clipped()
-                    // Lower the sunset horizon so warm light reaches the status cards.
-                    .offset(y: 54)
+                    // Move the bright horizon into the status-card region, not just the header.
+                    .offset(y: 112)
                     .frame(maxHeight: .infinity, alignment: .top)
                     .opacity(1.0)
 
                 LinearGradient(
                     stops: [
                         .init(color: .clear, location: 0.0),
-                        .init(color: HEMMATheme.background.opacity(0.025), location: 0.43),
-                        .init(color: HEMMATheme.background.opacity(0.16), location: 0.62),
-                        .init(color: HEMMATheme.background.opacity(0.72), location: 0.90),
+                        .init(color: HEMMATheme.background.opacity(0.015), location: 0.52),
+                        .init(color: HEMMATheme.background.opacity(0.10), location: 0.70),
+                        .init(color: HEMMATheme.background.opacity(0.58), location: 0.94),
                         .init(color: HEMMATheme.background, location: 1.0)
                     ],
                     startPoint: .top,
