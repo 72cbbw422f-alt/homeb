@@ -132,10 +132,10 @@ struct DashboardView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 5) {
+        VStack(alignment: .leading, spacing: 7) {
             HStack(alignment: .center) {
                 Label("HomeBoard", systemImage: "house.fill")
-                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                    .font(.system(size: 19, weight: .bold, design: .rounded))
                     .foregroundStyle(HEMMATheme.amber)
                 Spacer()
                 NavigationLink {
@@ -153,18 +153,18 @@ struct DashboardView: View {
             .padding(.bottom, 13)
 
             Text(Date.now.formatted(.dateTime.weekday(.wide).locale(Locale(identifier: "sv_SE"))).capitalized)
-                .font(.system(size: 34, weight: .bold, design: .rounded))
+                .font(.system(size: 36, weight: .bold, design: .rounded))
                 .tracking(-0.7)
                 .foregroundStyle(HEMMATheme.warmWhite)
             Text(Date.now.formatted(.dateTime.day().month(.wide).locale(Locale(identifier: "sv_SE"))).capitalized)
-                .font(.system(size: 21, weight: .semibold, design: .rounded))
+                .font(.system(size: 23, weight: .semibold, design: .rounded))
                 .foregroundStyle(HEMMATheme.warmWhite.opacity(0.9))
             HStack(spacing: 8) {
                 Image(systemName: weatherService.snapshot?.symbol ?? "cloud.sun.fill")
                     .foregroundStyle(HEMMATheme.amber)
                 if let weather = weatherService.snapshot {
                     Text(String(format: "%.1f°", weather.temperature))
-                        .font(.system(size: 16, weight: .bold, design: .rounded))
+                        .font(.system(size: 17, weight: .bold, design: .rounded))
                         .foregroundStyle(HEMMATheme.warmWhite)
                     Text(weather.description)
                         .foregroundStyle(HEMMATheme.warmWhite.opacity(0.82))
@@ -231,12 +231,12 @@ struct DashboardView: View {
 
     private func compactStatusCard(symbol: String, value: String, title: String, highlighted: Bool = false, symbolColor: Color = HEMMATheme.amber) -> some View {
         VStack(alignment: .leading, spacing: 7) {
-            Image(systemName: symbol).font(.system(size: 17, weight: .semibold)).foregroundStyle(symbolColor).shadow(color: highlighted ? Color.orange.opacity(0.55) : .clear, radius: 7)
-            Text(value).font(.system(size: 19, weight: .bold, design: .rounded).monospacedDigit()).foregroundStyle(HEMMATheme.warmWhite).lineLimit(1).minimumScaleFactor(0.65)
-            Text(title).font(.system(size: 9, weight: .semibold)).foregroundStyle(HEMMATheme.secondaryText).lineLimit(1).minimumScaleFactor(0.7)
+            Image(systemName: symbol).font(.system(size: 21, weight: .semibold)).foregroundStyle(symbolColor).shadow(color: highlighted ? Color.orange.opacity(0.55) : .clear, radius: 7)
+            Text(value).font(.system(size: 23, weight: .bold, design: .rounded).monospacedDigit()).foregroundStyle(HEMMATheme.warmWhite).lineLimit(1).minimumScaleFactor(0.65)
+            Text(title).font(.system(size: 10, weight: .semibold)).foregroundStyle(HEMMATheme.secondaryText).lineLimit(1).minimumScaleFactor(0.7)
         }
-        .frame(maxWidth: .infinity, minHeight: 84, alignment: .leading)
-        .padding(.horizontal, 10).padding(.vertical, 10)
+        .frame(maxWidth: .infinity, minHeight: 104, alignment: .leading)
+        .padding(.horizontal, 11).padding(.vertical, 12)
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .background(HEMMATheme.surface.opacity(highlighted ? 0.43 : 0.25), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay {
@@ -302,7 +302,7 @@ struct DashboardView: View {
                         Text(homeStore.isAuthorized ? "Aktivt" : "Frånkopplat").font(.caption2.weight(.medium)).foregroundStyle(HEMMATheme.secondaryText)
                     }
                 }
-                .frame(width: 132, height: 132)
+                .frame(width: 154, height: 154)
                 .background(.ultraThinMaterial, in: Circle())
                 .overlay(Circle().strokeBorder(.white.opacity(0.12), lineWidth: 1))
                 .shadow(color: Color.orange.opacity(0.12), radius: 18, y: 5)
@@ -319,13 +319,13 @@ struct DashboardView: View {
                 dashboardActionIcon("lamp.floor", label: "Belysning")
             }
             .buttonStyle(.plain)
-            .offset(x: -91, y: -53)
+            .offset(x: -112, y: -65)
 
             NavigationLink { ScenesView(usesNavigationStack: false) } label: {
                 dashboardActionIcon("square.stack.3d.up.fill", label: "Scener")
             }
             .buttonStyle(.plain)
-            .offset(x: 91, y: -53)
+            .offset(x: 112, y: -65)
 
             Button {
                 withAnimation(.easeInOut(duration: 0.25)) {
@@ -335,30 +335,37 @@ struct DashboardView: View {
                 dashboardActionIcon("cpu", label: "Automationer")
             }
             .buttonStyle(.plain)
-            .offset(x: -91, y: 53)
+            .offset(x: -112, y: 65)
 
             NavigationLink { RoomsView(usesNavigationStack: false) } label: {
                 dashboardActionIcon("house", label: "Rum")
             }
             .buttonStyle(.plain)
-            .offset(x: 91, y: 53)
+            .offset(x: 112, y: 65)
         }
         .frame(maxWidth: .infinity)
-        .frame(height: 174)
-        .padding(.vertical, 1)
+        .frame(height: 218)
+        .padding(.vertical, 3)
     }
 
     private func dashboardActionIcon(_ symbol: String, label: String) -> some View {
-        Image(systemName: symbol)
-            .font(.system(size: 17, weight: .semibold))
-            .foregroundStyle(HEMMATheme.warmWhite)
-            .frame(width: 42, height: 42)
-            .background(.ultraThinMaterial, in: Circle())
-            .overlay(Circle().fill(.white.opacity(0.045)))
-            .overlay(Circle().strokeBorder(.white.opacity(0.18), lineWidth: 1))
-            .shadow(color: HEMMATheme.amber.opacity(0.13), radius: 11, y: 4)
-            .contentShape(Circle())
-            .accessibilityLabel(label)
+        VStack(spacing: 5) {
+            Image(systemName: symbol)
+                .font(.system(size: 19, weight: .semibold))
+                .foregroundStyle(HEMMATheme.warmWhite)
+                .frame(width: 48, height: 48)
+                .background(.ultraThinMaterial, in: Circle())
+                .overlay(Circle().fill(.white.opacity(0.045)))
+                .overlay(Circle().strokeBorder(.white.opacity(0.18), lineWidth: 1))
+                .shadow(color: HEMMATheme.amber.opacity(0.13), radius: 11, y: 4)
+            Text(label)
+                .font(.system(size: 10, weight: .semibold, design: .rounded))
+                .foregroundStyle(HEMMATheme.secondaryText)
+                .lineLimit(1)
+        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(label)
     }
 
     private var automationsSection: some View {
@@ -410,7 +417,7 @@ struct DashboardView: View {
                                         .foregroundStyle(HEMMATheme.warmWhite)
                                         .lineLimit(1)
                                     Text(item.home.name)
-                                        .font(.system(size: 10, weight: .medium))
+                                        .font(.system(size: 11, weight: .medium))
                                         .foregroundStyle(HEMMATheme.secondaryText)
                                         .lineLimit(1)
                                 }
@@ -427,7 +434,7 @@ struct DashboardView: View {
                                 }
                             }
                             .padding(.horizontal, 14)
-                            .padding(.vertical, 8)
+                            .padding(.vertical, 10)
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -479,11 +486,11 @@ struct DashboardView: View {
                             } label: {
                                 VStack(spacing: 7) {
                                     Image(systemName: roomSymbol(room.name))
-                                        .font(.system(size: 21, weight: .medium))
+                                        .font(.system(size: 25, weight: .medium))
                                         .foregroundStyle(onCount > 0 ? HEMMATheme.amber : HEMMATheme.secondaryText)
                                         .shadow(color: onCount > 0 ? HEMMATheme.amber.opacity(0.75) : .clear, radius: 9)
                                     Text(room.name)
-                                        .font(.system(size: 11, weight: .semibold))
+                                        .font(.system(size: 12, weight: .semibold))
                                         .foregroundStyle(HEMMATheme.warmWhite)
                                         .lineLimit(1)
                                         .minimumScaleFactor(0.75)
@@ -491,8 +498,8 @@ struct DashboardView: View {
                                         .font(.system(size: 10, weight: .medium))
                                         .foregroundStyle(HEMMATheme.secondaryText)
                                 }
-                                .frame(width: 76, height: 76)
-                                .padding(7)
+                                .frame(width: 92, height: 92)
+                                .padding(8)
                                 .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                                 .background(
                                     LinearGradient(
