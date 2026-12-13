@@ -62,7 +62,16 @@ struct DashboardView: View {
                 }
             }
         }
-        .task { await weatherService.refreshIfNeeded() }
+        .task {
+            while !Task.isCancelled {
+                await weatherService.refreshIfNeeded()
+                do {
+                    try await Task.sleep(nanoseconds: 15 * 60 * 1_000_000_000)
+                } catch {
+                    break
+                }
+            }
+        }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
             Task { await weatherService.refreshIfNeeded() }
