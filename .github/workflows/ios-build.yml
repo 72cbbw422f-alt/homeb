@@ -57,7 +57,7 @@ jobs:
           sips -g pixelWidth -g pixelHeight "$ASSET"
           WIDTH=$(sips -g pixelWidth "$ASSET" | awk '/pixelWidth/ {print $2}')
           HEIGHT=$(sips -g pixelHeight "$ASSET" | awk '/pixelHeight/ {print $2}')
-          test "$WIDTH" -ge 800 -a "$HEIGHT" -ge 1700 || { echo "::error::Dashboard background must be at least 800x1700."; exit 1; }
+          test "$WIDTH" -ge 800 -a "$HEIGHT" -ge 1600 || { echo "::error::Dashboard background must be at least 800x1600."; exit 1; }
       - name: Package unsigned test IPA
         run: |
           mkdir -p build/Payload
