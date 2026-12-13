@@ -30,7 +30,7 @@ final class HemmaWeatherService: ObservableObject {
     // This does not request or track the user's device location.
     private let homeLocation = CLLocation(latitude: 61.728, longitude: 17.105)
     private let service = WeatherService.shared
-    private let snapshotCacheKey = "homeboard.weather.snapshot.v1"
+    private let snapshotCacheKey = "homeboard.weather.snapshot.weatherkit.v2"
 
     init() {
         if let cached = UserDefaults.standard.data(forKey: snapshotCacheKey),
