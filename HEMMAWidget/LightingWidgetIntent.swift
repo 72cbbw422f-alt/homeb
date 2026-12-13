@@ -73,9 +73,13 @@ private final class WidgetHomeKitController: NSObject, @preconcurrency HMHomeMan
 
         let homes = manager.homes
         // Refresh the shared snapshot so every tile has a current status.
-        for accessory in homes.flatMap(\.accessories) {
-            if let state = powerCharacteristic(for: accessory)?.value as? Bool {
+        for accessory in homes.flatMap(\.accessories) where accessory.services.contains(where: { $0.serviceType == HMServiceTypeLightbulb }) {
+            // A widget action may refresh the shared cache independently of the
+            // app. Never republish a cached value for an unreachable accessory.
+            if accessory.isReachable, let state = powerCharacteristic(for: accessory)?.value as? Bool {
                 LightingStatusStore.save(state, kind: "device", name: accessory.name)
+            } else {
+                LightingStatusStore.remove(kind: "device", name: accessory.name)
             }
         }
 
@@ -84,8 +88,10 @@ private final class WidgetHomeKitController: NSObject, @preconcurrency HMHomeMan
                 $0.services.contains { $0.serviceType == HMServiceTypeLightbulb }
             }
             let states = lights.compactMap { powerCharacteristic(for: $0)?.value as? Bool }
-            if !lights.isEmpty && states.count == lights.count {
+            if !lights.isEmpty && lights.allSatisfy(\.isReachable) && states.count == lights.count {
                 LightingStatusStore.save(states.allSatisfy { $0 }, kind: "room", name: room.name)
+            } else {
+                LightingStatusStore.remove(kind: "room", name: room.name)
             }
         }
 
