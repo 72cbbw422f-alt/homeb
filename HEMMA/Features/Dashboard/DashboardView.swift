@@ -70,7 +70,7 @@ struct DashboardView: View {
                 Image("DuskBackground")
                     .resizable()
                     .scaledToFill()
-                    .frame(width: geometry.size.width, height: geometry.size.height * 0.86, alignment: .top)
+                    .frame(width: geometry.size.width, height: geometry.size.height * 1.02, alignment: .top)
                     .clipped()
                     .frame(maxHeight: .infinity, alignment: .top)
                     .opacity(0.96)
@@ -78,9 +78,9 @@ struct DashboardView: View {
                 LinearGradient(
                     stops: [
                         .init(color: .clear, location: 0.0),
-                        .init(color: HEMMATheme.background.opacity(0.08), location: 0.30),
-                        .init(color: HEMMATheme.background.opacity(0.40), location: 0.55),
-                        .init(color: HEMMATheme.background.opacity(0.88), location: 0.82),
+                        .init(color: HEMMATheme.background.opacity(0.025), location: 0.43),
+                        .init(color: HEMMATheme.background.opacity(0.16), location: 0.62),
+                        .init(color: HEMMATheme.background.opacity(0.72), location: 0.90),
                         .init(color: HEMMATheme.background, location: 1.0)
                     ],
                     startPoint: .top,
@@ -170,9 +170,9 @@ struct DashboardView: View {
                     RoundedRectangle(cornerRadius: 18, style: .continuous)
                         .fill(LinearGradient(
                             colors: [
-                                Color.white.opacity(0.13),
-                                Color.white.opacity(0.035),
-                                Color.black.opacity(0.045)
+                                Color.white.opacity(0.105),
+                                Color.white.opacity(0.018),
+                                Color.black.opacity(0.025)
                             ],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
@@ -183,7 +183,7 @@ struct DashboardView: View {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .strokeBorder(
                     LinearGradient(
-                        colors: [.white.opacity(0.48), .white.opacity(0.13), .white.opacity(0.25)],
+                        colors: [.white.opacity(0.62), .white.opacity(0.10), .white.opacity(0.30)],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
                     ),
