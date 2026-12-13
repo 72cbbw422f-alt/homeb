@@ -63,8 +63,10 @@ struct DashboardView: View {
 
 
     private func atmosphericBackground(for date: Date) -> some View {
-        let solar = HemmaWeatherService.solarEvents(for: date, latitude: 61.728, longitude: 17.105)
-        let phase = HemmaWeatherService.dayPhase(at: date, sunrise: solar.sunrise, sunset: solar.sunset)
+        let fallbackSolar = HemmaWeatherService.solarEvents(for: date, latitude: 61.728, longitude: 17.105)
+        let sunrise = weatherService.snapshot?.sunrise ?? fallbackSolar.sunrise
+        let sunset = weatherService.snapshot?.sunset ?? fallbackSolar.sunset
+        let phase = HemmaWeatherService.dayPhase(at: date, sunrise: sunrise, sunset: sunset)
         let tint: Color
         let imageOpacity: Double
         switch phase {
@@ -158,9 +160,10 @@ struct DashboardView: View {
                         .foregroundStyle(HEMMATheme.warmWhite.opacity(0.78))
                 }
                 Spacer(minLength: 4)
-                let solar = HemmaWeatherService.solarEvents(for: .now, latitude: 61.728, longitude: 17.105)
+                let fallbackSolar = HemmaWeatherService.solarEvents(for: .now, latitude: 61.728, longitude: 17.105)
+                let sunset = weatherService.snapshot?.sunset ?? fallbackSolar.sunset
                 Image(systemName: "sunset.fill").foregroundStyle(HEMMATheme.amber)
-                Text(solar.sunset.formatted(date: .omitted, time: .shortened))
+                Text(sunset.formatted(date: .omitted, time: .shortened))
                     .foregroundStyle(HEMMATheme.warmWhite)
             }
             .font(.caption.weight(.medium))
