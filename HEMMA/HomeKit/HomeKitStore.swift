@@ -16,6 +16,10 @@ final class HomeKitStore: NSObject, ObservableObject, @preconcurrency HMHomeMana
     @Published private(set) var pendingCharacteristicIDs: Set<String> = []
     @Published private(set) var temperatureReadErrors: [UUID: String] = [:]
     @Published private(set) var temperatureNotificationErrors: [UUID: String] = [:]
+    @Published private(set) var shortcutTemperatureCelsius: Double? = UserDefaults.standard.object(forKey: "hemma.homePodTemperatureC") as? Double
+    @Published private(set) var shortcutHumidityPercent: Double? = UserDefaults.standard.object(forKey: "hemma.homePodHumidityPercent") as? Double
+    @Published private(set) var shortcutClimateRoom: String = UserDefaults.standard.string(forKey: "hemma.homePodClimateRoom") ?? "Hemmabio"
+    @Published private(set) var shortcutClimateUpdatedAt: Date? = UserDefaults.standard.object(forKey: "hemma.homePodClimateUpdatedAt") as? Date
     @Published private(set) var favoriteRoomIDs: Set<String> = UserDefaults.standard.stringArray(forKey: "hemma.favoriteRoomIDs").map(Set.init) ?? []
 
     private let manager = HMHomeManager()
@@ -77,6 +81,32 @@ final class HomeKitStore: NSObject, ObservableObject, @preconcurrency HMHomeMana
         isAuthorized = manager.authorizationStatus.contains(.authorized)
         errorMessage = isAuthorized ? nil : "HomeBoard saknar behörighet till Apple Hem. Kontrollera appens integritetsinställningar."
         persistWidgetLightingStates()
+        revision += 1
+    }
+
+    /// Accept HomePod mini climate readings delivered by an iOS Shortcut.
+    /// HomePod mini sensors are visible in Apple Home but aren't exposed as
+    /// ordinary HMAccessory characteristics to third-party HomeKit clients.
+    func importHomePodClimate(temperature: Double, humidity: Double?, room: String?) {
+        guard temperature.isFinite, (-20.0...60.0).contains(temperature) else {
+            errorMessage = "HomePod skickade ett ogiltigt temperaturvärde."
+            revision += 1
+            return
+        }
+        if let humidity, (!humidity.isFinite || !(0.0...100.0).contains(humidity)) {
+            errorMessage = "HomePod skickade ett ogiltigt luftfuktighetsvärde."
+            revision += 1
+            return
+        }
+        shortcutTemperatureCelsius = temperature
+        shortcutHumidityPercent = humidity
+        shortcutClimateRoom = room?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false ? room! : "Hemmabio"
+        shortcutClimateUpdatedAt = .now
+        UserDefaults.standard.set(temperature, forKey: "hemma.homePodTemperatureC")
+        if let humidity { UserDefaults.standard.set(humidity, forKey: "hemma.homePodHumidityPercent") }
+        UserDefaults.standard.set(shortcutClimateRoom, forKey: "hemma.homePodClimateRoom")
+        UserDefaults.standard.set(shortcutClimateUpdatedAt, forKey: "hemma.homePodClimateUpdatedAt")
+        errorMessage = nil
         revision += 1
     }
 
