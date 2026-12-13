@@ -162,14 +162,40 @@ struct DashboardView: View {
         }
         .frame(maxWidth: .infinity, minHeight: 104, alignment: .leading)
         .padding(.horizontal, 11).padding(.vertical, 12)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .background(HEMMATheme.surface.opacity(highlighted ? 0.20 : 0.07), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background {
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(.ultraThinMaterial)
+                .overlay {
+                    // A restrained glass tint: keep the photo visible through the card.
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .fill(LinearGradient(
+                            colors: [
+                                Color.white.opacity(0.13),
+                                Color.white.opacity(0.035),
+                                Color.black.opacity(0.045)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ))
+                }
+        }
         .overlay {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(LinearGradient(colors: [highlighted ? Color(red: 1.0, green: 0.43, blue: 0.10).opacity(0.30) : HEMMATheme.amber.opacity(0.16), .white.opacity(0.075), .clear], startPoint: .topLeading, endPoint: .bottomTrailing))
-                .allowsHitTesting(false)
+                .strokeBorder(
+                    LinearGradient(
+                        colors: [.white.opacity(0.48), .white.opacity(0.13), .white.opacity(0.25)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    lineWidth: 1
+                )
         }
-        .overlay { RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(highlighted ? HEMMATheme.amber.opacity(0.62) : .white.opacity(0.22), lineWidth: 1) }
+        .overlay(alignment: .top) {
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(LinearGradient(colors: [.white.opacity(0.20), .clear], startPoint: .top, endPoint: .bottom))
+                .frame(height: 1)
+                .padding(.horizontal, 18)
+        }
         .shadow(color: highlighted ? Color.orange.opacity(0.20) : HEMMATheme.amber.opacity(0.07), radius: highlighted ? 18 : 12, y: 6)
     }
     private func statusCard(symbol: String, value: String, title: String, detail: String, highlighted: Bool = false) -> some View {
@@ -376,18 +402,31 @@ struct DashboardView: View {
                 }
             }
         }
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .background(
-            LinearGradient(
-                colors: [Color.white.opacity(0.065), HEMMATheme.surface.opacity(0.24), .white.opacity(0.018)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            ),
-            in: RoundedRectangle(cornerRadius: 18, style: .continuous)
-        )
+        .background {
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(.ultraThinMaterial)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .fill(LinearGradient(
+                            colors: [.white.opacity(0.12), .white.opacity(0.025), .black.opacity(0.035)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ))
+                }
+        }
         .overlay {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(.white.opacity(0.13), lineWidth: 1)
+                .strokeBorder(
+                    LinearGradient(colors: [.white.opacity(0.42), .white.opacity(0.12), .white.opacity(0.24)],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing),
+                    lineWidth: 1
+                )
+        }
+        .overlay(alignment: .top) {
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(.white.opacity(0.16))
+                .frame(height: 1)
+                .padding(.horizontal, 20)
         }
         .shadow(color: HEMMATheme.amber.opacity(0.07), radius: 15, y: 5)
     }
