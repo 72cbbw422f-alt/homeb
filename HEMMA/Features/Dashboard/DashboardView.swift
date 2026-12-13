@@ -1,4 +1,5 @@
 import SwiftUI
+import WeatherKit
 import HomeKit
 
 struct DashboardView: View {
