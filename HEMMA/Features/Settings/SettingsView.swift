@@ -44,11 +44,11 @@ struct SettingsView: View {
                     Label("Temperaturdiagnostik", systemImage: "thermometer.medium")
                         .font(.headline)
                         .foregroundStyle(HEMMATheme.warmWhite)
-                    Text("HomeKit exponerar \(store.temperatureDiagnostics.count) temperatursensor(er).")
+                    Text("HomeKit exponerar \(store.temperatureDiagnostics.count) CurrentTemperature-värde(n).")
                         .font(.subheadline)
                         .foregroundStyle(HEMMATheme.secondaryText)
                     if store.temperatureDiagnostics.isEmpty {
-                        Text("Ingen CurrentTemperature-tjänst hittades bland hemmets tillbehör.")
+                        Text("Ingen CurrentTemperature-egenskap hittades bland hemmets tillbehör.")
                             .font(.footnote)
                             .foregroundStyle(HEMMATheme.secondaryText)
                     } else {
