@@ -166,15 +166,24 @@ struct DashboardView: View {
             .padding(.top, 7)
 
             if weatherService.snapshot != nil {
-                HStack(spacing: 3) {
+                HStack(spacing: 6) {
                     Text("Väder från")
                         .foregroundStyle(HEMMATheme.warmWhite.opacity(0.58))
-                    Link("Apple Weather", destination: WeatherService.shared.attribution.legalPageURL)
-                        .foregroundStyle(HEMMATheme.warmWhite.opacity(0.72))
-                        .underline()
+                    Link(destination: WeatherService.shared.attribution.legalPageURL) {
+                        AsyncImage(url: WeatherService.shared.attribution.combinedMarkDarkURL) { image in
+                            image
+                                .resizable()
+                                .scaledToFit()
+                        } placeholder: {
+                            Text("Apple Weather")
+                                .font(.system(size: 9, weight: .semibold))
+                                .foregroundStyle(HEMMATheme.warmWhite.opacity(0.72))
+                        }
+                        .frame(height: 15)
+                        .fixedSize(horizontal: true, vertical: false)
+                    }
+                    .accessibilityLabel("Apple Weather – information om väderkällor och upphovsrätt")
                 }
-                .font(.system(size: 9, weight: .medium))
-                .accessibilityLabel("Väder från Apple Weather. Öppna information om väderkällor.")
             }
         }
     }
