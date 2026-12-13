@@ -258,7 +258,11 @@ struct DashboardView: View {
             .disabled(!homeStore.isAuthorized || lights.isEmpty || !homeStore.pendingPowerAccessoryIDs.isEmpty)
             .accessibilityLabel("Växla all belysning")
 
-            NavigationLink { RoomsView(usesNavigationStack: false) } label: {
+            Button {
+                withAnimation(.easeInOut(duration: 0.25)) {
+                    proxy.scrollTo("rooms", anchor: .top)
+                }
+            } label: {
                 dashboardActionIcon("lamp.floor", label: "Belysning")
             }
             .buttonStyle(.plain)
