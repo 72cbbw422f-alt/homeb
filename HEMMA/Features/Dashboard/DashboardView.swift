@@ -35,7 +35,6 @@ struct DashboardView: View {
                             .id("automations")
                         roomsSection
                             .id("rooms")
-                        roomOverviewSection
                         if let error = homeStore.errorMessage {
                             errorCard(error)
                         }
@@ -352,26 +351,66 @@ struct DashboardView: View {
     }
 
     private var roomsSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        let roomsWithLights = rooms.filter { room in room.accessories.contains(where: homeStore.isLight) }
+        return VStack(alignment: .leading, spacing: 12) {
             sectionHeading("Lampor just nu", count: lightsOn)
-            if lights.isEmpty {
-                emptyCard(homeStore.isAuthorized ? "Inga lampor hittades i Apple Hem." : "Anslut till Apple Hem för att visa lampor.", symbol: "lightbulb")
+            if !homeStore.isAuthorized {
+                emptyCard("Anslut till Apple Hem för att visa lampor.", symbol: "lightbulb")
+            } else if roomsWithLights.isEmpty {
+                emptyCard("Inga lampor hittades i Apple Hem.", symbol: "lightbulb")
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 12) {
-                        ForEach(lights, id: \.uniqueIdentifier) { accessory in
-                            lightCarouselCard(accessory)
-                                .id(accessory.uniqueIdentifier)
+                    HStack(spacing: 10) {
+                        ForEach(roomsWithLights, id: \.uniqueIdentifier) { room in
+                            let roomLights = room.accessories.filter(homeStore.isLight)
+                            let onCount = roomLights.filter { homeStore.powerState(for: $0) == true }.count
+                            NavigationLink {
+                                RoomDetailView(room: room, store: homeStore)
+                            } label: {
+                                VStack(spacing: 7) {
+                                    Image(systemName: roomSymbol(room.name))
+                                        .font(.system(size: 21, weight: .medium))
+                                        .foregroundStyle(onCount > 0 ? HEMMATheme.amber : HEMMATheme.secondaryText)
+                                        .shadow(color: onCount > 0 ? HEMMATheme.amber.opacity(0.75) : .clear, radius: 9)
+                                    Text(room.name)
+                                        .font(.system(size: 11, weight: .semibold))
+                                        .foregroundStyle(HEMMATheme.warmWhite)
+                                        .lineLimit(1)
+                                        .minimumScaleFactor(0.75)
+                                    Text("\(onCount) tända")
+                                        .font(.system(size: 10, weight: .medium))
+                                        .foregroundStyle(HEMMATheme.secondaryText)
+                                }
+                                .frame(width: 76, height: 76)
+                                .padding(7)
+                                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                .background(
+                                    LinearGradient(
+                                        colors: onCount > 0
+                                            ? [Color.orange.opacity(0.25), HEMMATheme.amber.opacity(0.12), .white.opacity(0.035)]
+                                            : [.white.opacity(0.075), .white.opacity(0.02)],
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    ),
+                                    in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                )
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                        .strokeBorder(onCount > 0 ? HEMMATheme.amber.opacity(0.52) : .white.opacity(0.12), lineWidth: 1)
+                                }
+                                .shadow(color: onCount > 0 ? Color.orange.opacity(0.20) : .black.opacity(0.10), radius: 12, y: 4)
+                            }
+                            .buttonStyle(.plain)
                         }
                     }
                     .scrollTargetLayout()
-                    .padding(.vertical, 7)
+                    .padding(.vertical, 6)
                     .padding(.horizontal, 2)
                 }
                 .scrollTargetBehavior(.viewAligned)
                 .scrollClipDisabled()
                 .contentMargins(.trailing, 18)
-                .accessibilityLabel("Lampor just nu. Svep åt sidan för att visa alla lampor.")
+                .accessibilityLabel("Lampor just nu. Svep åt sidan för att visa rummens belysning.")
             }
         }
     }
