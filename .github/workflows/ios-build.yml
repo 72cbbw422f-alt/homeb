@@ -48,17 +48,16 @@ jobs:
           APP_PATH="build/DerivedData/Build/Products/Debug-iphoneos/HomeBoard.app"
           test -d "$APP_PATH/LaunchScreen.storyboardc"
           /usr/libexec/PlistBuddy -c "Print :UILaunchStoryboardName" "$APP_PATH/Info.plist" | grep -Fx "LaunchScreen"
-      # Temporary internal-test path only; this does not approve the artwork for release.
-      - name: Check dusk background asset (test build only)
-        continue-on-error: true
+      # Validate the exact image referenced by Contents.json; never silently skip this check.
+      - name: Verify dashboard background asset
         run: |
-          ASSET="HEMMA/Assets.xcassets/DuskBackground.imageset/dusk.jpg"
+          ASSET="HEMMA/Assets.xcassets/DuskBackground.imageset/dusk.PNG"
           test -s "$ASSET"
           file "$ASSET"
           sips -g pixelWidth -g pixelHeight "$ASSET"
           WIDTH=$(sips -g pixelWidth "$ASSET" | awk '/pixelWidth/ {print $2}')
           HEIGHT=$(sips -g pixelHeight "$ASSET" | awk '/pixelHeight/ {print $2}')
-          test "$WIDTH" -ge 800 -a "$HEIGHT" -ge 1700 || { echo "::warning::Dashboard background is below 800x1700. Test IPA only; do not release."; exit 1; }
+          test "$WIDTH" -ge 800 -a "$HEIGHT" -ge 1700 || { echo "::error::Dashboard background must be at least 800x1700."; exit 1; }
       - name: Package unsigned test IPA
         run: |
           mkdir -p build/Payload
