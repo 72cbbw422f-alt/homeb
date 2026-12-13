@@ -116,13 +116,21 @@ final class HomeKitStore: NSObject, ObservableObject, @preconcurrency HMHomeMana
 
     private func persistWidgetLightingStates() {
         for accessory in homes.flatMap(\.accessories) where isLight(accessory) {
-            if let state = powerState(for: accessory) { LightingStatusStore.save(state, kind: "device", name: accessory.name) }
+            // Remove cached values when HomeKit cannot currently confirm them;
+            // otherwise the widget could display a stale on/off indicator.
+            if accessory.isReachable, let state = powerState(for: accessory) {
+                LightingStatusStore.save(state, kind: "device", name: accessory.name)
+            } else {
+                LightingStatusStore.remove(kind: "device", name: accessory.name)
+            }
         }
         for room in homes.flatMap(\.rooms) {
             let lights = room.accessories.filter(isLight)
             let states = lights.compactMap(powerState(for:))
-            if !lights.isEmpty && states.count == lights.count {
+            if !lights.isEmpty && lights.allSatisfy(\.isReachable) && states.count == lights.count {
                 LightingStatusStore.save(states.allSatisfy { $0 }, kind: "room", name: room.name)
+            } else {
+                LightingStatusStore.remove(kind: "room", name: room.name)
             }
         }
         WidgetCenter.shared.reloadAllTimelines()
