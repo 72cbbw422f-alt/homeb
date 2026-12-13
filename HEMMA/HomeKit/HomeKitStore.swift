@@ -4,7 +4,7 @@ import HomeKit
 import WidgetKit
 
 @MainActor
-final class HomeKitStore: NSObject, ObservableObject, HMHomeManagerDelegate, HMAccessoryDelegate {
+final class HomeKitStore: NSObject, ObservableObject, @preconcurrency HMHomeManagerDelegate, @preconcurrency HMAccessoryDelegate {
     @Published private(set) var homes: [HMHome] = []
     @Published private(set) var isAuthorized = false
     @Published private(set) var isLoading = true
