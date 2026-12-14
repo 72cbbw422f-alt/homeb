@@ -158,7 +158,18 @@ private final class WidgetHomeKitController: NSObject, @preconcurrency HMHomeMan
         LightingStatusStore.remove(kind: "room", name: room.name)
         for light in lights {
             try await write(turnOn, to: light)
-            LightingStatusStore.save(turnOn, kind: "device", name: light.name)
+
+            // A room may contain a light whose name is duplicated elsewhere.
+            // The room command is safe because the room itself was uniquely
+            // resolved, but its name-based device cache must remain unambiguous.
+            let matchingLights = lightAccessories.filter {
+                $0.name.localizedCaseInsensitiveCompare(light.name) == .orderedSame
+            }
+            if matchingLights.count == 1 {
+                LightingStatusStore.save(turnOn, kind: "device", name: light.name)
+            } else {
+                LightingStatusStore.remove(kind: "device", name: light.name)
+            }
         }
         // Publish the room state only after every light acknowledged its write.
         LightingStatusStore.save(turnOn, kind: "room", name: room.name)
