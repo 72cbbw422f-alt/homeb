@@ -460,6 +460,7 @@ struct LightControlCard: View {
                 range: range,
                 tint: tint,
                 isEnabled: accessory.isReachable,
+                accessibilityLabel: title,
                 onEditingChanged: { isEditing.wrappedValue = $0 },
                 onCommit: onCommit
             )
@@ -622,6 +623,7 @@ private struct HEMMAControlSlider: View {
     let range: ClosedRange<Double>
     let tint: Color
     let isEnabled: Bool
+    let accessibilityLabel: String
     let onEditingChanged: (Bool) -> Void
     let onCommit: (Double) -> Void
 
@@ -677,7 +679,7 @@ private struct HEMMAControlSlider: View {
             .opacity(isEnabled ? 1 : 0.45)
         }
         .accessibilityElement()
-        .accessibilityLabel("Reglage")
+        .accessibilityLabel(accessibilityLabel)
         .accessibilityValue("\(Int(value.rounded()))")
         .accessibilityAdjustableAction { direction in
             guard isEnabled else { return }
