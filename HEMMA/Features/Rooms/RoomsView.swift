@@ -542,7 +542,7 @@ private struct CircularBrightnessPanel: View {
                     .foregroundStyle(HEMMATheme.warmWhite)
                 Text(powerStatusText)
                     .font(.caption)
-                    .foregroundStyle(!accessory.isReachable ? HEMMATheme.danger : HEMMATheme.secondaryText)
+                    .foregroundStyle(!accessory.isReachable ? Color.red : HEMMATheme.secondaryText)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
