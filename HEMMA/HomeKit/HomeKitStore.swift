@@ -296,10 +296,21 @@ final class HomeKitStore: NSObject, ObservableObject, @preconcurrency HMHomeMana
     private func pruneDeletedFavoriteRooms() {
         let existingRoomIDs = Set(homes.flatMap(\.rooms).map { $0.uniqueIdentifier.uuidString })
         let retainedIDs = favoriteRoomIDs.intersection(existingRoomIDs)
-        guard retainedIDs != favoriteRoomIDs else { return }
-        favoriteRoomIDs = retainedIDs
-        UserDefaults.standard.set(Array(retainedIDs), forKey: "hemma.favoriteRoomIDs")
-        UserDefaults(suiteName: "group.se.hemma.shared")?.set(homes.flatMap(\.rooms).filter { favoriteRoomIDs.contains($0.uniqueIdentifier.uuidString) }.map(\.name), forKey: "favoriteRoomNames")
+        let favoritesChanged = retainedIDs != favoriteRoomIDs
+        if favoritesChanged {
+            favoriteRoomIDs = retainedIDs
+            UserDefaults.standard.set(Array(retainedIDs), forKey: "hemma.favoriteRoomIDs")
+        }
+
+        // Always refresh the widget copy, including after an app update where
+        // favorites already existed and the retained ID set did not change.
+        let favoriteNames = homes.flatMap(\.rooms)
+            .filter { favoriteRoomIDs.contains($0.uniqueIdentifier.uuidString) }
+            .map(\.name)
+        UserDefaults(suiteName: "group.se.hemma.shared")?.set(favoriteNames, forKey: "favoriteRoomNames")
+        if favoritesChanged {
+            revision += 1
+        }
     }
 
     func isFavorite(_ room: HMRoom) -> Bool {
