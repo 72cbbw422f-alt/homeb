@@ -166,17 +166,31 @@ struct DashboardView: View {
         .frame(maxWidth: .infinity, minHeight: 104, alignment: .leading)
         .padding(.horizontal, 11).padding(.vertical, 12)
         .background {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(.ultraThinMaterial)
-                .environment(\.colorScheme, .light)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .fill(Color(red: 0.055, green: 0.075, blue: 0.12).opacity(0.16))
-                }
-                .overlay {
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .strokeBorder(.white.opacity(0.30), lineWidth: 0.8)
-                }
+            ZStack {
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(Color(red: 0.035, green: 0.050, blue: 0.085).opacity(0.58))
+                HomeBoardGlassBlur()
+                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: [.white.opacity(0.105), .white.opacity(0.025), .black.opacity(0.10)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: [.white.opacity(0.34), .white.opacity(0.10), .white.opacity(0.22)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 0.8
+                    )
+            }
         }
         .overlay(alignment: .top) {
             Capsule()
@@ -638,5 +652,17 @@ struct DashboardView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(14)
             .background(HEMMATheme.surface, in: RoundedRectangle(cornerRadius: 16))
+    }
+}
+
+private struct HomeBoardGlassBlur: UIViewRepresentable {
+    func makeUIView(context: Context) -> UIVisualEffectView {
+        UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterialDark))
+    }
+
+    func updateUIView(_ uiView: UIVisualEffectView, context: Context) {
+        if uiView.effect == nil {
+            uiView.effect = UIBlurEffect(style: .systemUltraThinMaterialDark)
+        }
     }
 }
