@@ -76,10 +76,10 @@ private struct HEMMALightingWidgetView: View {
         ]
         // Widget intents currently resolve rooms by name. Hide ambiguous names
         // across multiple HomeKit homes rather than risk controlling the wrong room.
-        let nameCounts = Dictionary(grouping: entry.favoriteRoomNames, by: { $0 })
+        let nameCounts = Dictionary(grouping: entry.favoriteRoomNames, by: { $0.lowercased() })
             .mapValues(\.count)
         let favorites = entry.favoriteRoomNames
-            .filter { nameCounts[$0] == 1 }
+            .filter { nameCounts[$0.lowercased()] == 1 }
             .map { name in
                 LightingShortcut(title: name, subtitle: "Favoritrum", symbol: "star.fill", kind: "room", name: name)
             }
