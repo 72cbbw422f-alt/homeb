@@ -226,7 +226,9 @@ struct DevicesView: View {
         let isLight = store.isLight(accessory)
         let state = store.powerState(for: accessory)
         let isPending = store.isPowerCommandPending(for: accessory)
-        let accessibilityState = state == true ? "tänd" : state == false ? "släckt" : "okänd status"
+        let accessibilityState = !accessory.isReachable
+            ? "kan inte nås"
+            : state == true ? "tänd" : state == false ? "släckt" : "okänd status"
 
         return Button {
             if longPressRecognized {
