@@ -24,9 +24,10 @@ struct HEMMAWidgetProvider: TimelineProvider {
         ]
         var states: [String: Bool] = [:]
         let favoriteRoomNames = defaults?.stringArray(forKey: "favoriteRoomNames") ?? []
-        for name in names {
-            if let value = defaults?.object(forKey: name) as? Bool {
-                states[name] = value
+        let roomStatusKeys = favoriteRoomNames.map { "room:\($0)" }
+        for key in names + roomStatusKeys {
+            if let value = defaults?.object(forKey: key) as? Bool {
+                states[key] = value
             }
         }
         return HEMMAWidgetEntry(date: .now, states: states, favoriteRoomNames: Array(favoriteRoomNames.prefix(2)))
