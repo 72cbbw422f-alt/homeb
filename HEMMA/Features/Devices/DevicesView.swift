@@ -78,7 +78,7 @@ struct DevicesView: View {
                                     .background(HEMMATheme.elevatedSurface, in: Capsule())
                             }
 
-                            ForEach(accessories, id: \HMAccessory.uniqueIdentifier) { accessory in
+                            ForEach(filteredAccessories, id: \HMAccessory.uniqueIdentifier) { accessory in
                                 deviceCard(accessory)
                             }
                         }
