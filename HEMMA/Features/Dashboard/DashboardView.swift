@@ -640,16 +640,3 @@ struct DashboardView: View {
             .background(HEMMATheme.surface, in: RoundedRectangle(cornerRadius: 16))
     }
 }
-
-
-private struct HomeBoardGlassBlur: UIViewRepresentable {
-    func makeUIView(context: Context) -> UIVisualEffectView {
-        UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterialDark))
-    }
-
-    func updateUIView(_ uiView: UIVisualEffectView, context: Context) {
-        if uiView.effect == nil {
-            uiView.effect = UIBlurEffect(style: .systemUltraThinMaterialDark)
-        }
-    }
-}
