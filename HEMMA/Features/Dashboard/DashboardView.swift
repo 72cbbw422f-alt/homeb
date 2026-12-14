@@ -31,6 +31,7 @@ struct DashboardView: View {
                         header
                         statusGrid(proxy: proxy)
                         heroControl(proxy: proxy)
+                        favoritesSection
                         automationsSection
                             .id("automations")
                         roomsSection
@@ -319,6 +320,81 @@ struct DashboardView: View {
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityLabel(label)
+    }
+
+
+    private var favoritesSection: some View {
+        let favorites = homeStore.favoriteRooms
+        return VStack(alignment: .leading, spacing: 12) {
+            sectionHeading("Favoriter", count: favorites.count)
+            if favorites.isEmpty {
+                emptyCard("Markera stjärnan på ett rum under Belysning för att lägga till en favorit här.", symbol: "star")
+            } else {
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                    ForEach(favorites, id: \.uniqueIdentifier) { room in
+                        favoriteRoomCard(room)
+                    }
+                }
+            }
+        }
+    }
+
+    private func favoriteRoomCard(_ room: HMRoom) -> some View {
+        let roomLights = room.accessories.filter(homeStore.isLight)
+        let onCount = roomLights.filter { homeStore.powerState(for: $0) == true }.count
+        let allOn = homeStore.lightsAreOn(in: room) == true
+        let canControl = roomLights.contains { $0.isReachable && homeStore.powerState(for: $0) != nil }
+        return HStack(spacing: 10) {
+            NavigationLink {
+                RoomDetailView(room: room, store: homeStore)
+            } label: {
+                HStack(spacing: 10) {
+                    Image(systemName: roomSymbol(room.name))
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundStyle(onCount > 0 ? HEMMATheme.amber : HEMMATheme.secondaryText)
+                        .frame(width: 38, height: 38)
+                        .background(.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 12))
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(room.name)
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(HEMMATheme.warmWhite)
+                            .lineLimit(1)
+                        Text(roomLights.isEmpty ? "Inga lampor" : "\(onCount) av \(roomLights.count) tända")
+                            .font(.system(size: 10, weight: .medium))
+                            .foregroundStyle(HEMMATheme.secondaryText)
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            Button {
+                homeStore.setLights(in: room, isOn: !allOn)
+            } label: {
+                Image(systemName: allOn ? "lightbulb.fill" : "power")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(allOn ? HEMMATheme.background : HEMMATheme.amber)
+                    .frame(width: 38, height: 38)
+                    .background(allOn ? HEMMATheme.amber : .white.opacity(0.07), in: Circle())
+            }
+            .buttonStyle(.plain)
+            .disabled(!canControl)
+            .accessibilityLabel(allOn ? "Släck alla lampor i \(room.name)" : "Tänd alla lampor i \(room.name)")
+        }
+        .padding(11)
+        .background {
+            RoundedRectangle(cornerRadius: 17, style: .continuous)
+                .fill(.ultraThinMaterial)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 17, style: .continuous)
+                        .fill(LinearGradient(colors: [.white.opacity(0.075), .white.opacity(0.018)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                }
+        }
+        .overlay {
+            RoundedRectangle(cornerRadius: 17, style: .continuous)
+                .strokeBorder(.white.opacity(0.11), lineWidth: 0.8)
+        }
     }
 
     private var automationsSection: some View {
