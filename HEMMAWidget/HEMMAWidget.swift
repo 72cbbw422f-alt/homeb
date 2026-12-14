@@ -30,7 +30,7 @@ struct HEMMAWidgetProvider: TimelineProvider {
                 states[key] = value
             }
         }
-        return HEMMAWidgetEntry(date: .now, states: states, favoriteRoomNames: Array(favoriteRoomNames.prefix(2)))
+        return HEMMAWidgetEntry(date: .now, states: states, favoriteRoomNames: favoriteRoomNames)
     }
 
     func placeholder(in context: Context) -> HEMMAWidgetEntry {
@@ -58,7 +58,7 @@ struct HEMMALightingWidget: Widget {
                 }
         }
         .configurationDisplayName("HomeBoard – Belysning")
-        .description("Sex genvägar till dina lampor och rum.")
+        .description("Snabbkontroller för lampor och dina favoritrum.")
         .supportedFamilies([.systemMedium, .systemLarge])
     }
 }
@@ -77,7 +77,9 @@ private struct HEMMALightingWidgetView: View {
         let favorites = entry.favoriteRoomNames.map { name in
             LightingShortcut(title: name, subtitle: "Favoritrum", symbol: "star.fill", kind: "room", name: name)
         }
-        return Array(devices.prefix(4)) + Array(favorites.prefix(2))
+        let capacity = family == .systemLarge ? 9 : 6
+        let favoriteCapacity = max(0, capacity - devices.count)
+        return Array(devices.prefix(capacity)) + Array(favorites.prefix(favoriteCapacity))
     }
 
     var body: some View {
