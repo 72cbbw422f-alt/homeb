@@ -299,6 +299,7 @@ final class HomeKitStore: NSObject, ObservableObject, @preconcurrency HMHomeMana
         guard retainedIDs != favoriteRoomIDs else { return }
         favoriteRoomIDs = retainedIDs
         UserDefaults.standard.set(Array(retainedIDs), forKey: "hemma.favoriteRoomIDs")
+        UserDefaults(suiteName: "group.se.hemma.shared")?.set(homes.flatMap(\.rooms).filter { favoriteRoomIDs.contains($0.uniqueIdentifier.uuidString) }.map(\.name), forKey: "favoriteRoomNames")
     }
 
     func isFavorite(_ room: HMRoom) -> Bool {
@@ -313,6 +314,7 @@ final class HomeKitStore: NSObject, ObservableObject, @preconcurrency HMHomeMana
             favoriteRoomIDs.insert(id)
         }
         UserDefaults.standard.set(Array(favoriteRoomIDs), forKey: "hemma.favoriteRoomIDs")
+        UserDefaults(suiteName: "group.se.hemma.shared")?.set(homes.flatMap(\.rooms).filter { favoriteRoomIDs.contains($0.uniqueIdentifier.uuidString) }.map(\.name), forKey: "favoriteRoomNames")
         revision += 1
     }
 
