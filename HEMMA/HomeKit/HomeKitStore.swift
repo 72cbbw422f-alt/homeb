@@ -326,6 +326,7 @@ final class HomeKitStore: NSObject, ObservableObject, @preconcurrency HMHomeMana
         }
         UserDefaults.standard.set(Array(favoriteRoomIDs), forKey: "hemma.favoriteRoomIDs")
         UserDefaults(suiteName: "group.se.hemma.shared")?.set(homes.flatMap(\.rooms).filter { favoriteRoomIDs.contains($0.uniqueIdentifier.uuidString) }.map(\.name), forKey: "favoriteRoomNames")
+        WidgetCenter.shared.reloadTimelines(ofKind: "HEMMALightingWidget")
         revision += 1
     }
 
