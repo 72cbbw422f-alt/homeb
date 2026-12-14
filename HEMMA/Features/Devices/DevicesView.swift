@@ -324,9 +324,17 @@ struct DevicesView: View {
                     selectedLight = accessory
                 }
         )
-        .disabled(!isLight || !accessory.isReachable || state == nil || isPending)
-        .accessibilityLabel("\(accessory.name), \(accessibilityState). Tryck för att växla.")
-        .accessibilityHint(isLight ? "Tryck på hela enhetskortet för att tända eller släcka lampan." : "Det här tillbehöret visas som information i HEMMA.")
+        .disabled(!isLight || !accessory.isReachable || isPending)
+        .accessibilityLabel("\(accessory.name), \(accessibilityState).")
+        .accessibilityHint(
+            !accessory.isReachable
+                ? "Enheten kan inte nås just nu."
+                : isLight
+                    ? (state == nil
+                        ? "Strömstatus saknas. Om dimring stöds kan du hålla inne kortet för att öppna dimringen."
+                        : "Tryck för att tända eller släcka. Håll inne för att dimra.")
+                    : "Det här tillbehöret visas som information i HomeBoard."
+        )
     }
 
     private func info(_ title: String, detail: String) -> some View {
