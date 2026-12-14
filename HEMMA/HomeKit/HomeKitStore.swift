@@ -614,10 +614,18 @@ final class HomeKitStore: NSObject, ObservableObject, @preconcurrency HMHomeMana
     }
 
     func toggleLight(named name: String) {
-        guard let accessory = lightAccessories.first(where: {
+        let matches = lightAccessories.filter {
             $0.name.localizedCaseInsensitiveCompare(name) == .orderedSame
-        }) else {
-            errorMessage = "Hittar ingen lampa med namnet \(name)."
+        }
+        guard matches.count == 1, let accessory = matches.first else {
+            errorMessage = matches.isEmpty
+                ? "Hittar ingen lampa med namnet \(name)."
+                : "Flera lampor heter \(name). Widgetkommandot är avstängt för att undvika att fel lampa styrs."
+            revision += 1
+            return
+        }
+        guard accessory.isReachable else {
+            errorMessage = "\(accessory.name) kan inte nås just nu."
             revision += 1
             return
         }
@@ -630,10 +638,13 @@ final class HomeKitStore: NSObject, ObservableObject, @preconcurrency HMHomeMana
     }
 
     func toggleRoom(named name: String) {
-        guard let room = homes.flatMap(\.rooms).first(where: {
+        let matches = homes.flatMap(\.rooms).filter {
             $0.name.localizedCaseInsensitiveCompare(name) == .orderedSame
-        }) else {
-            errorMessage = "Hittar inget rum med namnet \(name)."
+        }
+        guard matches.count == 1, let room = matches.first else {
+            errorMessage = matches.isEmpty
+                ? "Hittar inget rum med namnet \(name)."
+                : "Flera rum heter \(name). Widgetkommandot är avstängt för att undvika att fel rum styrs."
             revision += 1
             return
         }
