@@ -70,6 +70,9 @@ private final class WidgetHomeKitController: NSObject, @preconcurrency HMHomeMan
         guard manager.authorizationStatus.contains(.authorized) else {
             throw WidgetLightingError.notAuthorized
         }
+        guard kind == "device" || kind == "room" else {
+            throw WidgetLightingError.notFound(name)
+        }
 
         let homes = manager.homes
         let allAccessories = homes.flatMap(\.accessories)
