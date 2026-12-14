@@ -332,9 +332,7 @@ final class HomeKitStore: NSObject, ObservableObject, @preconcurrency HMHomeMana
 
         // Always refresh the widget copy, including after an app update where
         // favorites already existed and the retained ID set did not change.
-        let favoriteNames = homes.flatMap(\.rooms)
-            .filter { favoriteRoomIDs.contains($0.uniqueIdentifier.uuidString) }
-            .map(\.name)
+        let favoriteNames = uniqueFavoriteRoomNames()
         UserDefaults(suiteName: "group.se.hemma.shared")?.set(favoriteNames, forKey: "favoriteRoomNames")
         if favoritesChanged {
             revision += 1
@@ -353,9 +351,26 @@ final class HomeKitStore: NSObject, ObservableObject, @preconcurrency HMHomeMana
             favoriteRoomIDs.insert(id)
         }
         UserDefaults.standard.set(Array(favoriteRoomIDs), forKey: "hemma.favoriteRoomIDs")
-        UserDefaults(suiteName: "group.se.hemma.shared")?.set(homes.flatMap(\.rooms).filter { favoriteRoomIDs.contains($0.uniqueIdentifier.uuidString) }.map(\.name), forKey: "favoriteRoomNames")
+        UserDefaults(suiteName: "group.se.hemma.shared")?.set(uniqueFavoriteRoomNames(), forKey: "favoriteRoomNames")
         WidgetCenter.shared.reloadTimelines(ofKind: "HEMMALightingWidget")
         revision += 1
+    }
+
+    /// Widget shortcuts resolve rooms by display name, so publish only favorite
+    /// names that are unique across every HomeKit room, not merely among favorites.
+    private func uniqueFavoriteRoomNames() -> [String] {
+        let allRooms = homes.flatMap(\.rooms)
+        let nameCounts = Dictionary(
+            grouping: allRooms,
+            by: { $0.name.folding(options: [.caseInsensitive], locale: .current) }
+        ).mapValues(\.count)
+
+        return allRooms
+            .filter { favoriteRoomIDs.contains($0.uniqueIdentifier.uuidString) }
+            .filter {
+                nameCounts[$0.name.folding(options: [.caseInsensitive], locale: .current)] == 1
+            }
+            .map(\.name)
     }
 
     func lightsAreOn(in room: HMRoom) -> Bool? {
