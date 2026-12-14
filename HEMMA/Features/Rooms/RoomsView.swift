@@ -520,6 +520,12 @@ private struct CircularBrightnessPanel: View {
 
     private var isOn: Bool { store.powerState(for: accessory) == true }
 
+    private var powerStatusText: String {
+        guard accessory.isReachable else { return "Kan inte nås" }
+        guard let state = store.powerState(for: accessory) else { return "Okänd status" }
+        return state ? "Lampan är tänd" : "Lampan är släckt"
+    }
+
     var body: some View {
         HStack(spacing: 20) {
             VStack(alignment: .leading, spacing: 8) {
@@ -534,9 +540,9 @@ private struct CircularBrightnessPanel: View {
                 Text("\(Int(brightness.rounded()))%")
                     .font(.system(size: 38, weight: .bold, design: .rounded).monospacedDigit())
                     .foregroundStyle(HEMMATheme.warmWhite)
-                Text(isOn ? "Lampan är tänd" : "Lampan är släckt")
+                Text(powerStatusText)
                     .font(.caption)
-                    .foregroundStyle(HEMMATheme.secondaryText)
+                    .foregroundStyle(!accessory.isReachable ? HEMMATheme.danger : HEMMATheme.secondaryText)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
