@@ -136,6 +136,12 @@ private struct HEMMALightingWidgetView: View {
                     .buttonStyle(.plain)
                 }
             }
+            if controls.isEmpty {
+                Text("Markera rum som favoriter i HomeBoard för att lägga till genvägar här.")
+                    .font(.caption2)
+                    .foregroundStyle(HEMMAWidgetStyle.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
         .padding(.horizontal, 9)
         .padding(.vertical, 7)
