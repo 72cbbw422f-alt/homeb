@@ -29,8 +29,9 @@ struct RootView: View {
         .environmentObject(homeStore)
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
+                // refresh() already requests fresh HomeKit characteristic values.
+                // Avoid issuing the same reads twice when returning to the app.
                 homeStore.refresh()
-                homeStore.requestFreshLightingStates()
             }
         }
         .onOpenURL { url in
