@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject private var store: HomeKitStore
+    @State private var diagnosticsExpanded = false
 
     var body: some View {
         ScrollView {
@@ -40,47 +41,65 @@ struct SettingsView: View {
                 .padding(18)
                 .background(HEMMATheme.surface, in: RoundedRectangle(cornerRadius: HEMMATheme.cardRadius))
 
-                VStack(alignment: .leading, spacing: 10) {
-                    Label("Temperaturdiagnostik", systemImage: "thermometer.medium")
-                        .font(.headline)
-                        .foregroundStyle(HEMMATheme.warmWhite)
-                    Text("HomeKit exponerar \(store.temperatureDiagnostics.count) CurrentTemperature-värde(n).")
-                        .font(.subheadline)
-                        .foregroundStyle(HEMMATheme.secondaryText)
-                    if store.temperatureDiagnostics.isEmpty {
-                        Text("Ingen CurrentTemperature-egenskap hittades bland hemmets tillbehör.")
-                            .font(.footnote)
-                            .foregroundStyle(HEMMATheme.secondaryText)
-                    } else {
-                        ForEach(Array(store.temperatureDiagnostics.prefix(8).enumerated()), id: \.offset) { _, item in
-                            Text(item)
-                                .font(.footnote.monospaced())
+                DisclosureGroup(isExpanded: $diagnosticsExpanded) {
+                    VStack(alignment: .leading, spacing: 10) {
+                                        Label("Temperaturdiagnostik", systemImage: "thermometer.medium")
+                                            .font(.headline)
+                                            .foregroundStyle(HEMMATheme.warmWhite)
+                                        Text("HomeKit exponerar \(store.temperatureDiagnostics.count) CurrentTemperature-värde(n).")
+                                            .font(.subheadline)
+                                            .foregroundStyle(HEMMATheme.secondaryText)
+                                        if store.temperatureDiagnostics.isEmpty {
+                                            Text("Ingen CurrentTemperature-egenskap hittades bland hemmets tillbehör.")
+                                                .font(.footnote)
+                                                .foregroundStyle(HEMMATheme.secondaryText)
+                                        } else {
+                                            ForEach(Array(store.temperatureDiagnostics.prefix(8).enumerated()), id: \.offset) { _, item in
+                                                Text(item)
+                                                    .font(.footnote.monospaced())
+                                                    .foregroundStyle(HEMMATheme.secondaryText)
+                                                    .fixedSize(horizontal: false, vertical: true)
+                                            }
+                                        }
+                                        Button {
+                                            store.requestFreshLightingStates()
+                                        } label: {
+                                            Label("Läs av temperatur igen", systemImage: "arrow.clockwise")
+                                                .font(.subheadline.weight(.semibold))
+                                                .foregroundStyle(HEMMATheme.amber)
+                                        }
+                    
+                                        Divider().overlay(HEMMATheme.secondaryText.opacity(0.25))
+                                        Text("HomeKit-inventering · \(store.homeKitInventoryDiagnostics.count) tjänster")
+                                            .font(.subheadline.weight(.semibold))
+                                            .foregroundStyle(HEMMATheme.warmWhite)
+                                        Text("Här visas vilka egenskaper varje tillbehör faktiskt delar med HomeBoard. Leta särskilt efter temperatur, sensor eller Climate.")
+                                            .font(.footnote)
+                                            .foregroundStyle(HEMMATheme.secondaryText)
+                                        ForEach(Array(store.homeKitInventoryDiagnostics.prefix(30).enumerated()), id: \.offset) { _, item in
+                                            Text(item)
+                                                .font(.system(size: 10, design: .monospaced))
+                                                .foregroundStyle(HEMMATheme.secondaryText)
+                                                .fixedSize(horizontal: false, vertical: true)
+                                        }
+                                    }
+                                    .padding(18)
+                                    .background(HEMMATheme.surface, in: RoundedRectangle(cornerRadius: HEMMATheme.cardRadius))
+                } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: "wrench.and.screwdriver")
+                            .foregroundStyle(HEMMATheme.amber)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Avancerad diagnostik")
+                                .font(.headline)
+                                .foregroundStyle(HEMMATheme.warmWhite)
+                            Text("Temperaturvärden och HomeKit-inventering")
+                                .font(.caption)
                                 .foregroundStyle(HEMMATheme.secondaryText)
-                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
-                    Button {
-                        store.requestFreshLightingStates()
-                    } label: {
-                        Label("Läs av temperatur igen", systemImage: "arrow.clockwise")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(HEMMATheme.amber)
-                    }
-
-                    Divider().overlay(HEMMATheme.secondaryText.opacity(0.25))
-                    Text("HomeKit-inventering · \(store.homeKitInventoryDiagnostics.count) tjänster")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(HEMMATheme.warmWhite)
-                    Text("Här visas vilka egenskaper varje tillbehör faktiskt delar med HomeBoard. Leta särskilt efter temperatur, sensor eller Climate.")
-                        .font(.footnote)
-                        .foregroundStyle(HEMMATheme.secondaryText)
-                    ForEach(Array(store.homeKitInventoryDiagnostics.prefix(30).enumerated()), id: \.offset) { _, item in
-                        Text(item)
-                            .font(.system(size: 10, design: .monospaced))
-                            .foregroundStyle(HEMMATheme.secondaryText)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
                 }
+                .tint(HEMMATheme.amber)
                 .padding(18)
                 .background(HEMMATheme.surface, in: RoundedRectangle(cornerRadius: HEMMATheme.cardRadius))
 
