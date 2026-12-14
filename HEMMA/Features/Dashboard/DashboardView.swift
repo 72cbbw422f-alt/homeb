@@ -343,7 +343,9 @@ struct DashboardView: View {
         let roomLights = room.accessories.filter(homeStore.isLight)
         let onCount = roomLights.filter { homeStore.powerState(for: $0) == true }.count
         let allOn = homeStore.lightsAreOn(in: room) == true
-        let canControl = roomLights.contains { $0.isReachable && homeStore.powerState(for: $0) != nil }
+        let canControl = roomLights.contains {
+            $0.isReachable && homeStore.powerCharacteristic(for: $0) != nil
+        }
         return HStack(spacing: 10) {
             NavigationLink {
                 RoomDetailView(room: room, store: homeStore)
