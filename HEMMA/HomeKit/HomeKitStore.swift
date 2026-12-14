@@ -146,13 +146,22 @@ final class HomeKitStore: NSObject, ObservableObject, @preconcurrency HMHomeMana
         let allAccessories = homes.flatMap(\.accessories).filter(isLight)
         let allRooms = homes.flatMap(\.rooms)
 
+        // Build name counts once. Re-filtering the full HomeKit inventory for
+        // every item made each widget refresh quadratic as the home grew.
+        let accessoryNameCounts = Dictionary(
+            grouping: allAccessories,
+            by: { $0.name.folding(options: [.caseInsensitive], locale: .current) }
+        ).mapValues(\.count)
+        let roomNameCounts = Dictionary(
+            grouping: allRooms,
+            by: { $0.name.folding(options: [.caseInsensitive], locale: .current) }
+        ).mapValues(\.count)
+
         // Widget cache keys use display names, so only publish a value when
         // that name identifies exactly one object across all HomeKit homes.
         for accessory in allAccessories {
-            let matches = allAccessories.filter {
-                $0.name.localizedCaseInsensitiveCompare(accessory.name) == .orderedSame
-            }
-            guard matches.count == 1 else {
+            let nameKey = accessory.name.folding(options: [.caseInsensitive], locale: .current)
+            guard accessoryNameCounts[nameKey] == 1 else {
                 LightingStatusStore.remove(kind: "device", name: accessory.name)
                 continue
             }
@@ -166,10 +175,8 @@ final class HomeKitStore: NSObject, ObservableObject, @preconcurrency HMHomeMana
         }
 
         for room in allRooms {
-            let matches = allRooms.filter {
-                $0.name.localizedCaseInsensitiveCompare(room.name) == .orderedSame
-            }
-            guard matches.count == 1 else {
+            let nameKey = room.name.folding(options: [.caseInsensitive], locale: .current)
+            guard roomNameCounts[nameKey] == 1 else {
                 LightingStatusStore.remove(kind: "room", name: room.name)
                 continue
             }
