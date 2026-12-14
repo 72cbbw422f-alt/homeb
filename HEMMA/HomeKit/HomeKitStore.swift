@@ -143,16 +143,37 @@ final class HomeKitStore: NSObject, ObservableObject, @preconcurrency HMHomeMana
     }
 
     private func persistWidgetLightingStates() {
-        for accessory in homes.flatMap(\.accessories) where isLight(accessory) {
-            // Remove cached values when HomeKit cannot currently confirm them;
-            // otherwise the widget could display a stale on/off indicator.
+        let allAccessories = homes.flatMap(\.accessories).filter(isLight)
+        let allRooms = homes.flatMap(\.rooms)
+
+        // Widget cache keys use display names, so only publish a value when
+        // that name identifies exactly one object across all HomeKit homes.
+        for accessory in allAccessories {
+            let matches = allAccessories.filter {
+                $0.name.localizedCaseInsensitiveCompare(accessory.name) == .orderedSame
+            }
+            guard matches.count == 1 else {
+                LightingStatusStore.remove(kind: "device", name: accessory.name)
+                continue
+            }
+
+            // Never retain a stale state when HomeKit cannot confirm it.
             if accessory.isReachable, let state = powerState(for: accessory) {
                 LightingStatusStore.save(state, kind: "device", name: accessory.name)
             } else {
                 LightingStatusStore.remove(kind: "device", name: accessory.name)
             }
         }
-        for room in homes.flatMap(\.rooms) {
+
+        for room in allRooms {
+            let matches = allRooms.filter {
+                $0.name.localizedCaseInsensitiveCompare(room.name) == .orderedSame
+            }
+            guard matches.count == 1 else {
+                LightingStatusStore.remove(kind: "room", name: room.name)
+                continue
+            }
+
             let lights = room.accessories.filter(isLight)
             let states = lights.compactMap(powerState(for:))
             if !lights.isEmpty && lights.allSatisfy(\.isReachable) && states.count == lights.count {
