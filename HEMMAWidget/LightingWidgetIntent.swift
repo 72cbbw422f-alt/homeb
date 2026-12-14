@@ -72,10 +72,22 @@ private final class WidgetHomeKitController: NSObject, @preconcurrency HMHomeMan
         }
 
         let homes = manager.homes
-        // Refresh the shared snapshot so every tile has a current status.
-        for accessory in homes.flatMap(\.accessories) where accessory.services.contains(where: { $0.serviceType == HMServiceTypeLightbulb }) {
-            // A widget action may refresh the shared cache independently of the
-            // app. Never republish a cached value for an unreachable accessory.
+        let allAccessories = homes.flatMap(\.accessories)
+        let allRooms = homes.flatMap(\.rooms)
+        let lightAccessories = allAccessories.filter {
+            $0.services.contains { $0.serviceType == HMServiceTypeLightbulb }
+        }
+
+        // The widget stores snapshots by display name. Only publish names that
+        // identify exactly one HomeKit object across all configured homes.
+        for accessory in lightAccessories {
+            let matches = lightAccessories.filter {
+                $0.name.localizedCaseInsensitiveCompare(accessory.name) == .orderedSame
+            }
+            guard matches.count == 1 else {
+                LightingStatusStore.remove(kind: "device", name: accessory.name)
+                continue
+            }
             if accessory.isReachable, let state = powerCharacteristic(for: accessory)?.value as? Bool {
                 LightingStatusStore.save(state, kind: "device", name: accessory.name)
             } else {
@@ -83,7 +95,14 @@ private final class WidgetHomeKitController: NSObject, @preconcurrency HMHomeMan
             }
         }
 
-        for room in homes.flatMap(\.rooms) {
+        for room in allRooms {
+            let matches = allRooms.filter {
+                $0.name.localizedCaseInsensitiveCompare(room.name) == .orderedSame
+            }
+            guard matches.count == 1 else {
+                LightingStatusStore.remove(kind: "room", name: room.name)
+                continue
+            }
             let lights = room.accessories.filter {
                 $0.services.contains { $0.serviceType == HMServiceTypeLightbulb }
             }
@@ -96,20 +115,27 @@ private final class WidgetHomeKitController: NSObject, @preconcurrency HMHomeMan
         }
 
         if kind == "device" {
-            guard let accessory = homes.flatMap(\.accessories).first(where: {
-                $0.name.localizedCaseInsensitiveCompare(name) == .orderedSame &&
-                $0.services.contains { $0.serviceType == HMServiceTypeLightbulb }
-            }) else { throw WidgetLightingError.notFound(name) }
+            let matches = lightAccessories.filter {
+                $0.name.localizedCaseInsensitiveCompare(name) == .orderedSame
+            }
+            guard matches.count == 1, let accessory = matches.first else {
+                if matches.isEmpty { throw WidgetLightingError.notFound(name) }
+                throw WidgetLightingError.ambiguous(name)
+            }
             let newState = try await toggle(accessory)
             // Persist the confirmed target only after HomeKit acknowledges the write.
             LightingStatusStore.save(newState, kind: "device", name: accessory.name)
             return
         }
 
-        guard kind == "room",
-              let room = homes.flatMap(\.rooms).first(where: {
-                  $0.name.localizedCaseInsensitiveCompare(name) == .orderedSame
-              }) else { throw WidgetLightingError.notFound(name) }
+        guard kind == "room" else { throw WidgetLightingError.notFound(name) }
+        let roomMatches = allRooms.filter {
+            $0.name.localizedCaseInsensitiveCompare(name) == .orderedSame
+        }
+        guard roomMatches.count == 1, let room = roomMatches.first else {
+            if roomMatches.isEmpty { throw WidgetLightingError.notFound(name) }
+            throw WidgetLightingError.ambiguous(name)
+        }
 
         let lights = room.accessories.filter {
             $0.services.contains { $0.serviceType == HMServiceTypeLightbulb }
@@ -190,6 +216,7 @@ private final class WidgetHomeKitController: NSObject, @preconcurrency HMHomeMan
 private enum WidgetLightingError: LocalizedError {
     case notAuthorized
     case notFound(String)
+    case ambiguous(String)
     case noLights(String)
     case unavailable(String)
     case timedOut
@@ -198,6 +225,7 @@ private enum WidgetLightingError: LocalizedError {
         switch self {
         case .notAuthorized: return "HomeBoard saknar behörighet till Apple Hem. Öppna appen och kontrollera HomeKit-åtkomsten."
         case .notFound(let name): return "Hittar ingen lampa eller inget rum med namnet \(name)."
+        case .ambiguous(let name): return "Namnet \(name) finns på flera ställen i Apple Hem. Genvägen är avstängd för att undvika att styra fel enhet."
         case .noLights(let name): return "Det finns inga lampor i rummet \(name)."
         case .unavailable(let name): return "\(name) kan inte nås eller saknar strömbrytare."
         case .timedOut: return "Apple Hem svarade inte i tid. Försök igen."
