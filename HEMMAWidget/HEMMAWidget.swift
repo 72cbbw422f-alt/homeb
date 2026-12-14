@@ -74,9 +74,15 @@ private struct HEMMALightingWidgetView: View {
             LightingShortcut(title: "Villemo", subtitle: "Lampa", symbol: "person.fill", kind: "device", name: "Villemo"),
             LightingShortcut(title: "Sovrum", subtitle: "En lampa", symbol: "bed.double.fill", kind: "device", name: "Sovrum")
         ]
-        let favorites = entry.favoriteRoomNames.map { name in
-            LightingShortcut(title: name, subtitle: "Favoritrum", symbol: "star.fill", kind: "room", name: name)
-        }
+        // Widget intents currently resolve rooms by name. Hide ambiguous names
+        // across multiple HomeKit homes rather than risk controlling the wrong room.
+        let nameCounts = Dictionary(grouping: entry.favoriteRoomNames, by: { $0 })
+            .mapValues(\.count)
+        let favorites = entry.favoriteRoomNames
+            .filter { nameCounts[$0] == 1 }
+            .map { name in
+                LightingShortcut(title: name, subtitle: "Favoritrum", symbol: "star.fill", kind: "room", name: name)
+            }
         let capacity = family == .systemLarge ? 9 : 6
         let favoriteCapacity = max(0, capacity - devices.count)
         return Array(devices.prefix(capacity)) + Array(favorites.prefix(favoriteCapacity))
