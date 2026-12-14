@@ -12,6 +12,7 @@ private enum HEMMAWidgetStyle {
 struct HEMMAWidgetEntry: TimelineEntry {
     let date: Date
     let states: [String: Bool]
+    let favoriteRoomNames: [String]
 }
 
 struct HEMMAWidgetProvider: TimelineProvider {
@@ -22,16 +23,17 @@ struct HEMMAWidgetProvider: TimelineProvider {
             "room:Hall", "room:Sovrum"
         ]
         var states: [String: Bool] = [:]
+        let favoriteRoomNames = defaults?.stringArray(forKey: "favoriteRoomNames") ?? []
         for name in names {
             if let value = defaults?.object(forKey: name) as? Bool {
                 states[name] = value
             }
         }
-        return HEMMAWidgetEntry(date: .now, states: states)
+        return HEMMAWidgetEntry(date: .now, states: states, favoriteRoomNames: Array(favoriteRoomNames.prefix(2)))
     }
 
     func placeholder(in context: Context) -> HEMMAWidgetEntry {
-        HEMMAWidgetEntry(date: .now, states: [:])
+        HEMMAWidgetEntry(date: .now, states: [:], favoriteRoomNames: [])
     }
 
     func getSnapshot(in context: Context, completion: @escaping (HEMMAWidgetEntry) -> Void) {
@@ -64,14 +66,18 @@ private struct HEMMALightingWidgetView: View {
     let entry: HEMMAWidgetEntry
     @Environment(\.widgetFamily) private var family
 
-    private let controls: [LightingShortcut] = [
-        LightingShortcut(title: "Hall", subtitle: "En lampa", symbol: "door.left.hand.open", kind: "device", name: "Hall"),
-        LightingShortcut(title: "Niklas", subtitle: "Din lampa", symbol: "person.fill", kind: "device", name: "Niklas"),
-        LightingShortcut(title: "Villemo", subtitle: "Lampa", symbol: "person.fill", kind: "device", name: "Villemo"),
-        LightingShortcut(title: "Sovrum", subtitle: "En lampa", symbol: "bed.double.fill", kind: "device", name: "Sovrum"),
-        LightingShortcut(title: "Hall", subtitle: "All belysning", symbol: "door.left.hand.open", kind: "room", name: "Hall"),
-        LightingShortcut(title: "Sovrum", subtitle: "Alla lampor", symbol: "bed.double.fill", kind: "room", name: "Sovrum")
-    ]
+    private var controls: [LightingShortcut] {
+        let devices = [
+            LightingShortcut(title: "Hall", subtitle: "En lampa", symbol: "door.left.hand.open", kind: "device", name: "Hall"),
+            LightingShortcut(title: "Niklas", subtitle: "Din lampa", symbol: "person.fill", kind: "device", name: "Niklas"),
+            LightingShortcut(title: "Villemo", subtitle: "Lampa", symbol: "person.fill", kind: "device", name: "Villemo"),
+            LightingShortcut(title: "Sovrum", subtitle: "En lampa", symbol: "bed.double.fill", kind: "device", name: "Sovrum")
+        ]
+        let favorites = entry.favoriteRoomNames.map { name in
+            LightingShortcut(title: name, subtitle: "Favoritrum", symbol: "star.fill", kind: "room", name: name)
+        }
+        return Array(devices.prefix(4)) + Array(favorites.prefix(2))
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
