@@ -78,8 +78,17 @@ struct DevicesView: View {
                                     .background(HEMMATheme.elevatedSurface, in: Capsule())
                             }
 
-                            ForEach(filteredAccessories, id: \HMAccessory.uniqueIdentifier) { accessory in
-                                deviceCard(accessory)
+                            if filteredAccessories.isEmpty {
+                                info(
+                                    "Inga enheter matchar",
+                                    detail: searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                                        ? "Det finns inga enheter i den här kategorin."
+                                        : "Prova ett annat sökord eller välj ett annat filter."
+                                )
+                            } else {
+                                ForEach(filteredAccessories, id: \HMAccessory.uniqueIdentifier) { accessory in
+                                    deviceCard(accessory)
+                                }
                             }
                         }
                     }
