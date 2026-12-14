@@ -1,10 +1,21 @@
 import SwiftUI
 import HomeKit
 
+private enum DeviceFilter: String, CaseIterable, Identifiable {
+    case all = "Alla"
+    case lights = "Lampor"
+    case other = "Övriga"
+    case unreachable = "Kan inte nås"
+
+    var id: String { rawValue }
+}
+
 struct DevicesView: View {
     @EnvironmentObject private var store: HomeKitStore
     @State private var selectedLight: HMAccessory?
     @State private var longPressRecognized = false
+    @State private var searchText = ""
+    @State private var selectedFilter: DeviceFilter = .all
 
     private var accessories: [HMAccessory] {
         store.homes.flatMap { $0.accessories }.sorted {
@@ -14,6 +25,23 @@ struct DevicesView: View {
 
     private var availableLights: Int {
         accessories.filter { store.isLight($0) && $0.isReachable }.count
+    }
+
+    private var filteredAccessories: [HMAccessory] {
+        accessories.filter { accessory in
+            let matchesFilter: Bool
+            switch selectedFilter {
+            case .all: matchesFilter = true
+            case .lights: matchesFilter = store.isLight(accessory)
+            case .other: matchesFilter = !store.isLight(accessory)
+            case .unreachable: matchesFilter = !accessory.isReachable
+            }
+            let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+            let matchesSearch = query.isEmpty
+                || accessory.name.localizedCaseInsensitiveContains(query)
+                || (accessory.room?.name.localizedCaseInsensitiveContains(query) ?? false)
+            return matchesFilter && matchesSearch
+        }
     }
 
     var body: some View {
@@ -34,13 +62,15 @@ struct DevicesView: View {
                             metric(value: "\(availableLights)", label: "Tillgängliga lampor", symbol: "lightbulb.fill")
                         }
 
+                        deviceSearchAndFilters
+
                         VStack(alignment: .leading, spacing: 12) {
                             HStack {
-                                Text("Alla enheter")
+                                Text(selectedFilter == .all ? "Alla enheter" : selectedFilter.rawValue)
                                     .font(.title2.weight(.bold))
                                     .foregroundStyle(HEMMATheme.warmWhite)
                                 Spacer()
-                                Text("\(accessories.count)")
+                                Text("\(filteredAccessories.count) av \(accessories.count)")
                                     .font(.caption.weight(.semibold).monospacedDigit())
                                     .foregroundStyle(HEMMATheme.secondaryText)
                                     .padding(.horizontal, 10)
@@ -85,6 +115,50 @@ struct DevicesView: View {
                     .presentationDetents([.medium, .large])
                     .presentationDragIndicator(.visible)
                     .presentationCornerRadius(28)
+            }
+        }
+    }
+
+    private var deviceSearchAndFilters: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 10) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(HEMMATheme.secondaryText)
+                TextField("Sök enhet eller rum", text: $searchText)
+                    .font(.subheadline)
+                    .foregroundStyle(HEMMATheme.warmWhite)
+                    .autocorrectionDisabled()
+                if !searchText.isEmpty {
+                    Button {
+                        searchText = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(HEMMATheme.secondaryText)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Rensa sökning")
+                }
+            }
+            .padding(.horizontal, 14)
+            .frame(height: 48)
+            .background(HEMMATheme.surface, in: RoundedRectangle(cornerRadius: 15))
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(DeviceFilter.allCases) { filter in
+                        Button {
+                            selectedFilter = filter
+                        } label: {
+                            Text(filter.rawValue)
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(selectedFilter == filter ? HEMMATheme.background : HEMMATheme.secondaryText)
+                                .padding(.horizontal, 13)
+                                .padding(.vertical, 9)
+                                .background(selectedFilter == filter ? HEMMATheme.amber : HEMMATheme.elevatedSurface, in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
             }
         }
     }
