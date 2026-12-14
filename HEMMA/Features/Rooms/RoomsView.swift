@@ -571,11 +571,16 @@ private struct CircularBrightnessPanel: View {
                     .gesture(
                         DragGesture(minimumDistance: 0)
                             .onChanged { value in
+                                guard accessory.isReachable else { return }
                                 isEditing = true
                                 let fraction = 1 - min(max(value.location.y / trackHeight, 0), 1)
                                 brightness = fraction * 100
                             }
                             .onEnded { _ in
+                                guard accessory.isReachable else {
+                                    isEditing = false
+                                    return
+                                }
                                 isEditing = false
                                 store.setBrightness(brightness, for: accessory)
                             }
@@ -594,6 +599,7 @@ private struct CircularBrightnessPanel: View {
             .accessibilityLabel("Ljusstyrka för \(accessory.name)")
             .accessibilityValue("\(Int(brightness.rounded())) procent")
             .accessibilityAdjustableAction { direction in
+                guard accessory.isReachable else { return }
                 switch direction {
                 case .increment: brightness = min(100, brightness + 5)
                 case .decrement: brightness = max(0, brightness - 5)
