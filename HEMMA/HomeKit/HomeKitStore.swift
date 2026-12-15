@@ -146,52 +146,41 @@ final class HomeKitStore: NSObject, ObservableObject, @preconcurrency HMHomeMana
     }
 
     private func persistWidgetLightingStates() {
-        let allAccessories = homes.flatMap(\.accessories).filter(isLight)
-        let allRooms = homes.flatMap(\.rooms)
+        let allAccessories = homes.flatMap(\\.accessories).filter(isLight)
+        let allRooms = homes.flatMap(\\.rooms)
 
-        // Build name counts once. Re-filtering the full HomeKit inventory for
-        // every item made each widget refresh quadratic as the home grew.
+        // Publish one complete snapshot after evaluating all HomeKit objects.
+        // This avoids partial read/modify/write updates across independent keys.
         let accessoryNameCounts = Dictionary(
             grouping: allAccessories,
             by: { $0.name.folding(options: [.caseInsensitive], locale: .current) }
-        ).mapValues(\.count)
+        ).mapValues(\\.count)
         let roomNameCounts = Dictionary(
             grouping: allRooms,
             by: { $0.name.folding(options: [.caseInsensitive], locale: .current) }
-        ).mapValues(\.count)
+        ).mapValues(\\.count)
 
-        // Widget cache keys use display names, so only publish a value when
-        // that name identifies exactly one object across all HomeKit homes.
+        var snapshot: [String: Bool] = [:]
         for accessory in allAccessories {
             let nameKey = accessory.name.folding(options: [.caseInsensitive], locale: .current)
-            guard accessoryNameCounts[nameKey] == 1 else {
-                LightingStatusStore.remove(kind: "device", name: accessory.name)
-                continue
-            }
-
-            // Never retain a stale state when HomeKit cannot confirm it.
-            if accessory.isReachable, let state = powerState(for: accessory) {
-                LightingStatusStore.save(state, kind: "device", name: accessory.name)
-            } else {
-                LightingStatusStore.remove(kind: "device", name: accessory.name)
-            }
+            guard accessoryNameCounts[nameKey] == 1,
+                  accessory.isReachable,
+                  let state = powerState(for: accessory) else { continue }
+            snapshot[LightingStatusStore.key(kind: "device", name: accessory.name)] = state
         }
 
         for room in allRooms {
             let nameKey = room.name.folding(options: [.caseInsensitive], locale: .current)
-            guard roomNameCounts[nameKey] == 1 else {
-                LightingStatusStore.remove(kind: "room", name: room.name)
-                continue
-            }
-
+            guard roomNameCounts[nameKey] == 1 else { continue }
             let lights = room.accessories.filter(isLight)
             let states = lights.compactMap(powerState(for:))
-            if !lights.isEmpty && lights.allSatisfy(\.isReachable) && states.count == lights.count {
-                LightingStatusStore.save(states.allSatisfy { $0 }, kind: "room", name: room.name)
-            } else {
-                LightingStatusStore.remove(kind: "room", name: room.name)
-            }
+            guard !lights.isEmpty,
+                  lights.allSatisfy(\\.isReachable),
+                  states.count == lights.count else { continue }
+            snapshot[LightingStatusStore.key(kind: "room", name: room.name)] = states.allSatisfy { $0 }
         }
+
+        LightingStatusStore.replaceSnapshot(snapshot)
         WidgetCenter.shared.reloadAllTimelines()
     }
 
