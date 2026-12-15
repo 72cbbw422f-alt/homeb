@@ -146,19 +146,19 @@ final class HomeKitStore: NSObject, ObservableObject, @preconcurrency HMHomeMana
     }
 
     private func persistWidgetLightingStates() {
-        let allAccessories = homes.flatMap(\\.accessories).filter(isLight)
-        let allRooms = homes.flatMap(\\.rooms)
+        let allAccessories = homes.flatMap(\.accessories).filter(isLight)
+        let allRooms = homes.flatMap(\.rooms)
 
         // Publish one complete snapshot after evaluating all HomeKit objects.
         // This avoids partial read/modify/write updates across independent keys.
         let accessoryNameCounts = Dictionary(
             grouping: allAccessories,
             by: { $0.name.folding(options: [.caseInsensitive], locale: .current) }
-        ).mapValues(\\.count)
+        ).mapValues(\.count)
         let roomNameCounts = Dictionary(
             grouping: allRooms,
             by: { $0.name.folding(options: [.caseInsensitive], locale: .current) }
-        ).mapValues(\\.count)
+        ).mapValues(\.count)
 
         var snapshot: [String: Bool] = [:]
         for accessory in allAccessories {
@@ -175,7 +175,7 @@ final class HomeKitStore: NSObject, ObservableObject, @preconcurrency HMHomeMana
             let lights = room.accessories.filter(isLight)
             let states = lights.compactMap(powerState(for:))
             guard !lights.isEmpty,
-                  lights.allSatisfy(\\.isReachable),
+                  lights.allSatisfy(\.isReachable),
                   states.count == lights.count else { continue }
             snapshot[LightingStatusStore.key(kind: "room", name: room.name)] = states.allSatisfy { $0 }
         }
