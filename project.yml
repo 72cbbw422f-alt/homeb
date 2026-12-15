@@ -50,8 +50,11 @@ targets:
     info:
       path: HEMMAWidget/Info.plist
       properties:
+        NSHomeKitUsageDescription: "HomeBoard-widgeten behöver åtkomst till Apple Hem för att visa och styra dina lampor."
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: HEMMAWidget/HEMMAWidget.entitlements
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: se.hemma.app.widget
