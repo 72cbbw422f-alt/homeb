@@ -142,10 +142,16 @@ struct DashboardView: View {
     }
 
     private func statusGrid(proxy: ScrollViewProxy) -> some View {
-        HStack(spacing: 8) {
-            Button { withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo("rooms", anchor: .top) } } label: { compactStatusCard(symbol: "lightbulb.fill", value: homeStore.isAuthorized ? "\(lightsOn)" : "—", title: "Lampor tända", highlighted: lightsOn > 0) }.buttonStyle(.plain)
-            Button { withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo("automations", anchor: .top) } } label: { compactStatusCard(symbol: "square.stack.3d.up.fill", value: homeStore.isAuthorized ? "\(activeAutomations.count)" : "—", title: "Automationer aktiva") }.buttonStyle(.plain)
-            Button { homeStore.requestFreshLightingStates() } label: { compactStatusCard(symbol: "thermometer.medium", value: homeStore.isAuthorized ? temperatureText : "—", title: "Inomhus") }.buttonStyle(.plain)
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+            Button { withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo("rooms", anchor: .top) } } label: {
+                compactStatusCard(symbol: "lightbulb.fill", value: homeStore.isAuthorized ? "\(lightsOn)" : "—", title: "Lampor tända", highlighted: lightsOn > 0)
+            }.buttonStyle(.plain)
+            Button { withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo("automations", anchor: .top) } } label: {
+                compactStatusCard(symbol: "square.stack.3d.up.fill", value: homeStore.isAuthorized ? "\(activeAutomations.count)" : "—", title: "Automationer aktiva")
+            }.buttonStyle(.plain)
+            Button { homeStore.requestFreshLightingStates() } label: {
+                compactStatusCard(symbol: "thermometer.medium", value: homeStore.isAuthorized ? temperatureText : "—", title: "Inomhus")
+            }.buttonStyle(.plain)
             NavigationLink { SettingsView() } label: {
                 let hubConnected = homeStore.isAuthorized && homeStore.homeHubStatus == "Ansluten"
                 compactStatusCard(
@@ -161,11 +167,19 @@ struct DashboardView: View {
     private func compactStatusCard(symbol: String, value: String, title: String, highlighted: Bool = false, symbolColor: Color = HEMMATheme.amber) -> some View {
         VStack(alignment: .leading, spacing: 7) {
             Image(systemName: symbol).font(.system(size: 21, weight: .semibold)).foregroundStyle(symbolColor).shadow(color: highlighted ? Color.orange.opacity(0.55) : .clear, radius: 7)
-            Text(value).font(.system(size: 21, weight: .bold, design: .rounded).monospacedDigit()).foregroundStyle(HEMMATheme.warmWhite).lineLimit(1).minimumScaleFactor(0.52).allowsTightening(true)
-            Text(title).font(.system(size: 9, weight: .semibold)).foregroundStyle(HEMMATheme.secondaryText).lineLimit(1).minimumScaleFactor(0.55).allowsTightening(true)
+            Text(value)
+                .font(.system(size: 25, weight: .bold, design: .rounded).monospacedDigit())
+                .foregroundStyle(HEMMATheme.warmWhite)
+                .lineLimit(1)
+                .minimumScaleFactor(0.78)
+            Text(title)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(HEMMATheme.secondaryText)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity, minHeight: 104, alignment: .leading)
-        .padding(.horizontal, 11).padding(.vertical, 12)
+        .frame(maxWidth: .infinity, minHeight: 96, alignment: .leading)
+        .padding(.horizontal, 15).padding(.vertical, 14)
         .background {
             ZStack {
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
@@ -342,7 +356,8 @@ struct DashboardView: View {
     private func favoriteRoomCard(_ room: HMRoom) -> some View {
         let roomLights = room.accessories.filter(homeStore.isLight)
         let onCount = roomLights.filter { homeStore.powerState(for: $0) == true }.count
-        let allOn = homeStore.lightsAreOn(in: room) == true
+        let allOn = !roomLights.isEmpty && onCount == roomLights.count
+        let mixed = onCount > 0 && !allOn
         let canControl = roomLights.contains {
             $0.isReachable && homeStore.powerCharacteristic(for: $0) != nil
         }
@@ -374,11 +389,19 @@ struct DashboardView: View {
             Button {
                 homeStore.setLights(in: room, isOn: !allOn)
             } label: {
-                Image(systemName: allOn ? "lightbulb.fill" : "power")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(allOn ? HEMMATheme.background : HEMMATheme.amber)
-                    .frame(width: 38, height: 38)
-                    .background(allOn ? HEMMATheme.amber : .white.opacity(0.07), in: Circle())
+                VStack(spacing: 3) {
+                    Image(systemName: allOn ? "lightbulb.fill" : (mixed ? "lightbulb.2.fill" : "power"))
+                        .font(.system(size: 17, weight: .semibold))
+                    Text(allOn ? "Släck" : (mixed ? "Blandat" : "Tänd"))
+                        .font(.system(size: 9, weight: .bold))
+                }
+                .foregroundStyle(allOn ? HEMMATheme.background : (mixed ? HEMMATheme.amber : HEMMATheme.secondaryText))
+                .frame(width: 54, height: 48)
+                .background(allOn ? HEMMATheme.amber : (mixed ? HEMMATheme.amber.opacity(0.16) : .white.opacity(0.07)), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .strokeBorder(mixed ? HEMMATheme.amber.opacity(0.48) : .clear, lineWidth: 1)
+                }
             }
             .buttonStyle(.plain)
             .disabled(!canControl)
@@ -598,7 +621,7 @@ struct DashboardView: View {
             guard accessory.isReachable, homeStore.powerState(for: accessory) != nil, !isPending else { return }
             homeStore.setPower(!isOn, for: accessory)
         } label: {
-            VStack(alignment: .leading, spacing: 9) {
+            VStack(alignment: .leading, spacing: 10) {
                 HStack {
                     Image(systemName: "lightbulb.fill")
                         .font(.system(size: 23, weight: .semibold))
@@ -610,19 +633,19 @@ struct DashboardView: View {
                 }
                 Spacer(minLength: 0)
                 Text(accessory.name)
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
                     .foregroundStyle(HEMMATheme.warmWhite)
                     .lineLimit(1)
                 Text(accessory.room?.name ?? "Hela hemmet")
                     .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(HEMMATheme.secondaryText)
                     .lineLimit(1)
-                Text(isOn ? "Tänd" : "Släckt")
-                    .font(.system(size: 11, weight: .semibold))
+                Text(isOn ? "● Tänd" : "○ Släckt")
+                    .font(.system(size: 12, weight: .bold))
                     .foregroundStyle(isOn ? HEMMATheme.amber : HEMMATheme.secondaryText)
             }
             .padding(10)
-            .frame(width: 76, height: 76, alignment: .leading)
+            .frame(width: 132, height: 132, alignment: .leading)
             .background {
                 RoundedRectangle(cornerRadius: 19, style: .continuous)
                     .fill(.ultraThinMaterial)
@@ -650,24 +673,24 @@ struct DashboardView: View {
         return NavigationLink {
             RoomDetailView(room: room, store: homeStore)
         } label: {
-            VStack(spacing: 7) {
+            VStack(spacing: 9) {
                 Image(systemName: roomSymbol(room.name))
-                    .font(.system(size: 21, weight: .medium))
+                    .font(.system(size: 24, weight: .medium))
                     .foregroundStyle(isOn ? HEMMATheme.amber : HEMMATheme.secondaryText)
-                    .frame(height: 27)
+                    .frame(height: 30)
                 Text(room.name)
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(HEMMATheme.warmWhite)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.72)
-                Text(roomLights.isEmpty ? "Inga lampor" : "\(onCount) tända")
-                    .font(.system(size: 9, weight: .medium))
+                    .minimumScaleFactor(0.85)
+                Text(roomLights.isEmpty ? "Inga lampor" : "\(onCount) av \(roomLights.count) tända")
+                    .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(HEMMATheme.secondaryText)
                     .lineLimit(1)
             }
-            .frame(maxWidth: .infinity, minHeight: 74)
-            .padding(.horizontal, 4)
-            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, minHeight: 96)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 12)
             .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 15, style: .continuous)
