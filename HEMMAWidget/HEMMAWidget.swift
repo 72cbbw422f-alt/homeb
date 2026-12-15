@@ -67,6 +67,11 @@ private struct HEMMALightingWidgetView: View {
     let entry: HEMMAWidgetEntry
     @Environment(\.widgetFamily) private var family
 
+    private var isCompact: Bool { family == .systemMedium }
+    private var tileHeight: CGFloat { isCompact ? 52 : 66 }
+    private var tilePadding: CGFloat { isCompact ? 7 : 10 }
+    private var tileSpacing: CGFloat { isCompact ? 4 : 7 }
+
     private var controls: [LightingShortcut] {
         let devices = [
             LightingShortcut(title: "Hall", subtitle: "En lampa", symbol: "door.left.hand.open", kind: "device", name: "Hall"),
@@ -89,7 +94,7 @@ private struct HEMMALightingWidgetView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 9) {
+        VStack(alignment: .leading, spacing: isCompact ? 5 : 9) {
             HStack(spacing: 6) {
                 Image(systemName: "lightbulb.2.fill")
                     .foregroundStyle(HEMMAWidgetStyle.amber)
@@ -103,22 +108,22 @@ private struct HEMMALightingWidgetView: View {
                     .tracking(1)
                     .foregroundStyle(HEMMAWidgetStyle.secondary)
             }
-            .frame(height: 13)
+            .frame(height: isCompact ? 11 : 13)
 
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: isCompact ? 7 : 10), GridItem(.flexible(), spacing: isCompact ? 7 : 10)], spacing: isCompact ? 7 : 10) {
                 ForEach(controls) { control in
                     let isOn = entry.states[control.statusKey]
                     Button(intent: ToggleWidgetLightIntent(kind: control.kind, name: control.name)) {
-                        VStack(alignment: .leading, spacing: 7) {
-                            HStack(spacing: 8) {
+                        VStack(alignment: .leading, spacing: tileSpacing) {
+                            HStack(spacing: isCompact ? 6 : 8) {
                                 Image(systemName: control.symbol)
-                                    .font(.system(size: 15, weight: .semibold))
+                                    .font(.system(size: isCompact ? 13 : 15, weight: .semibold))
                                     .foregroundStyle(isOn == true ? HEMMAWidgetStyle.amber : HEMMAWidgetStyle.muted)
-                                    .frame(width: 29, height: 29)
+                                    .frame(width: isCompact ? 24 : 29, height: isCompact ? 24 : 29)
                                     .background((isOn == true ? HEMMAWidgetStyle.amber : HEMMAWidgetStyle.muted).opacity(0.14),
                                                 in: RoundedRectangle(cornerRadius: 9))
                                 Text(control.title)
-                                    .font(.system(size: 13, weight: .bold))
+                                    .font(.system(size: isCompact ? 12 : 13, weight: .bold))
                                     .foregroundStyle(.white)
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.8)
@@ -130,7 +135,7 @@ private struct HEMMALightingWidgetView: View {
                                     .fill(isOn == true ? HEMMAWidgetStyle.amber : (isOn == false ? HEMMAWidgetStyle.secondary : HEMMAWidgetStyle.muted))
                                     .frame(width: 7, height: 7)
                                 Text(isOn == true ? "TÄND" : (isOn == false ? "SLÄCKT" : "OKÄND"))
-                                    .font(.system(size: 10, weight: .heavy))
+                                    .font(.system(size: isCompact ? 8 : 10, weight: .heavy))
                                     .tracking(0.4)
                                     .foregroundStyle(isOn == true ? HEMMAWidgetStyle.amber : HEMMAWidgetStyle.secondary)
                                     .lineLimit(1)
@@ -139,14 +144,14 @@ private struct HEMMALightingWidgetView: View {
                                     .font(.system(size: 10, weight: .bold))
                                     .foregroundStyle(HEMMAWidgetStyle.secondary)
                             }
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 6)
+                            .padding(.horizontal, isCompact ? 6 : 8)
+                            .padding(.vertical, isCompact ? 4 : 6)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .background(isOn == true ? HEMMAWidgetStyle.amber.opacity(0.13) : .white.opacity(0.055),
                                         in: Capsule())
                         }
-                        .padding(10)
-                        .frame(maxWidth: .infinity, minHeight: 66, maxHeight: 66)
+                        .padding(tilePadding)
+                        .frame(maxWidth: .infinity, minHeight: tileHeight, maxHeight: tileHeight)
                         .background(.white.opacity(isOn == true ? 0.085 : 0.045),
                                     in: RoundedRectangle(cornerRadius: 13))
                         .overlay {
@@ -165,8 +170,8 @@ private struct HEMMALightingWidgetView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
+        .padding(.horizontal, isCompact ? 10 : 12)
+        .padding(.vertical, isCompact ? 5 : 8)
     }
 }
 
