@@ -38,7 +38,10 @@ final class HomeKitStore: NSObject, ObservableObject, @preconcurrency HMHomeMana
         isAuthorized = manager.authorizationStatus.contains(.authorized)
         isLoading = false
         errorMessage = isAuthorized ? nil : "HomeBoard saknar behörighet till Apple Hem. Kontrollera appens integritetsinställningar."
-        persistWidgetLightingStates()
+        // HomeKit characteristic values may still be nil on the first delegate
+        // callback. Read them before publishing widget status, otherwise the
+        // widget starts with every light marked unknown until a manual refresh.
+        requestFreshLightingStates()
         revision += 1
     }
 
@@ -76,7 +79,7 @@ final class HomeKitStore: NSObject, ObservableObject, @preconcurrency HMHomeMana
         pruneDeletedFavoriteRooms()
         isAuthorized = manager.authorizationStatus.contains(.authorized)
         errorMessage = isAuthorized ? nil : "HomeBoard saknar behörighet till Apple Hem. Kontrollera appens integritetsinställningar."
-        persistWidgetLightingStates()
+        requestFreshLightingStates()
         revision += 1
     }
 
