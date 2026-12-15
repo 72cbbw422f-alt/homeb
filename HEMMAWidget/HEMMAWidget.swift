@@ -129,9 +129,9 @@ private struct HEMMALightingWidgetView: View {
                                 Circle()
                                     .fill(isOn == true ? HEMMAWidgetStyle.amber : (isOn == false ? HEMMAWidgetStyle.secondary : HEMMAWidgetStyle.muted))
                                     .frame(width: 7, height: 7)
-                                Text(isOn == true ? "TÄND" : (isOn == false ? "SLÄCKT" : "STATUS SAKNAS"))
-                                    .font(.system(size: 9, weight: .heavy))
-                                    .tracking(0.5)
+                                Text(isOn == true ? "TÄND" : (isOn == false ? "SLÄCKT" : "OKÄND"))
+                                    .font(.system(size: 10, weight: .heavy))
+                                    .tracking(0.4)
                                     .foregroundStyle(isOn == true ? HEMMAWidgetStyle.amber : HEMMAWidgetStyle.secondary)
                                     .lineLimit(1)
                                 Spacer(minLength: 0)
@@ -139,7 +139,7 @@ private struct HEMMALightingWidgetView: View {
                                     .font(.system(size: 10, weight: .bold))
                                     .foregroundStyle(HEMMAWidgetStyle.secondary)
                             }
-                            .padding(.horizontal, 9)
+                            .padding(.horizontal, 8)
                             .padding(.vertical, 6)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .background(isOn == true ? HEMMAWidgetStyle.amber.opacity(0.13) : .white.opacity(0.055),
