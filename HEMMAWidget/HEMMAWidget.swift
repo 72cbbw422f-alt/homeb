@@ -68,8 +68,8 @@ private struct HEMMALightingWidgetView: View {
     @Environment(\.widgetFamily) private var family
 
     private var isCompact: Bool { family == .systemMedium }
-    private var tileHeight: CGFloat { isCompact ? 52 : 66 }
-    private var tilePadding: CGFloat { isCompact ? 7 : 10 }
+    private var tileHeight: CGFloat { isCompact ? 58 : 66 }
+    private var tilePadding: CGFloat { isCompact ? 6 : 10 }
     private var tileSpacing: CGFloat { isCompact ? 4 : 7 }
 
     private var controls: [LightingShortcut] {
@@ -135,7 +135,7 @@ private struct HEMMALightingWidgetView: View {
                                     .fill(isOn == true ? HEMMAWidgetStyle.amber : (isOn == false ? HEMMAWidgetStyle.secondary : HEMMAWidgetStyle.muted))
                                     .frame(width: 7, height: 7)
                                 Text(isOn == true ? "TÄND" : (isOn == false ? "SLÄCKT" : "OKÄND"))
-                                    .font(.system(size: isCompact ? 8 : 10, weight: .heavy))
+                                    .font(.system(size: isCompact ? 9 : 10, weight: .heavy))
                                     .tracking(0.4)
                                     .foregroundStyle(isOn == true ? HEMMAWidgetStyle.amber : HEMMAWidgetStyle.secondary)
                                     .lineLimit(1)
@@ -145,7 +145,7 @@ private struct HEMMALightingWidgetView: View {
                                     .foregroundStyle(HEMMAWidgetStyle.secondary)
                             }
                             .padding(.horizontal, isCompact ? 6 : 8)
-                            .padding(.vertical, isCompact ? 4 : 6)
+                            .padding(.vertical, isCompact ? 3 : 6)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .background(isOn == true ? HEMMAWidgetStyle.amber.opacity(0.13) : .white.opacity(0.055),
                                         in: Capsule())
