@@ -18,18 +18,10 @@ struct HEMMAWidgetEntry: TimelineEntry {
 struct HEMMAWidgetProvider: TimelineProvider {
     private func snapshot() -> HEMMAWidgetEntry {
         let defaults = UserDefaults(suiteName: LightingStatusStore.suiteName)
-        let names = [
-            "device:Hall", "device:Niklas", "device:Villemo", "device:Sovrum",
-            "room:Hall", "room:Sovrum"
-        ]
-        var states: [String: Bool] = [:]
         let favoriteRoomNames = defaults?.stringArray(forKey: "favoriteRoomNames") ?? []
-        let roomStatusKeys = favoriteRoomNames.map { "room:\($0)" }
-        for key in names + roomStatusKeys {
-            if let value = defaults?.object(forKey: key) as? Bool {
-                states[key] = value
-            }
-        }
+        // Read the single atomically-published snapshot shared by the app and
+        // widget intent, rather than assembling state from independent keys.
+        let states = LightingStatusStore.snapshot()
         return HEMMAWidgetEntry(date: .now, states: states, favoriteRoomNames: favoriteRoomNames)
     }
 
