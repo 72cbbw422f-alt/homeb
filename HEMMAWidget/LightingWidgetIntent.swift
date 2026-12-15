@@ -7,8 +7,15 @@ enum LightingStatusStore {
     static let suiteName = "group.se.hemma.shared"
     static func key(kind: String, name: String) -> String { "\(kind):\(name)" }
 
+    private static let snapshotKey = "widgetLightingStates"
+
     static func save(_ value: Bool, kind: String, name: String) {
-        UserDefaults(suiteName: suiteName)?.set(value, forKey: key(kind: kind, name: name))
+        guard let defaults = UserDefaults(suiteName: suiteName) else { return }
+        let statusKey = key(kind: kind, name: name)
+        defaults.set(value, forKey: statusKey)
+        var snapshot = defaults.dictionary(forKey: snapshotKey) as? [String: Bool] ?? [:]
+        snapshot[statusKey] = value
+        defaults.set(snapshot, forKey: snapshotKey)
     }
 
     static func value(kind: String, name: String) -> Bool? {
@@ -16,7 +23,24 @@ enum LightingStatusStore {
     }
 
     static func remove(kind: String, name: String) {
-        UserDefaults(suiteName: suiteName)?.removeObject(forKey: key(kind: kind, name: name))
+        guard let defaults = UserDefaults(suiteName: suiteName) else { return }
+        let statusKey = key(kind: kind, name: name)
+        defaults.removeObject(forKey: statusKey)
+        var snapshot = defaults.dictionary(forKey: snapshotKey) as? [String: Bool] ?? [:]
+        snapshot.removeValue(forKey: statusKey)
+        defaults.set(snapshot, forKey: snapshotKey)
+    }
+
+    static func replaceSnapshot(_ snapshot: [String: Bool]) {
+        guard let defaults = UserDefaults(suiteName: suiteName) else { return }
+        defaults.set(snapshot, forKey: snapshotKey)
+        for (key, value) in snapshot {
+            defaults.set(value, forKey: key)
+        }
+    }
+
+    static func snapshot() -> [String: Bool] {
+        UserDefaults(suiteName: suiteName)?.dictionary(forKey: snapshotKey) as? [String: Bool] ?? [:]
     }
 }
 
