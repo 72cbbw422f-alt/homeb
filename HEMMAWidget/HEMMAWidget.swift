@@ -89,7 +89,7 @@ private struct HEMMALightingWidgetView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 7) {
+        VStack(alignment: .leading, spacing: 9) {
             HStack(spacing: 6) {
                 Image(systemName: "lightbulb.2.fill")
                     .foregroundStyle(HEMMAWidgetStyle.amber)
@@ -105,53 +105,53 @@ private struct HEMMALightingWidgetView: View {
             }
             .frame(height: 13)
 
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 9), GridItem(.flexible(), spacing: 9)], spacing: 9) {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                 ForEach(controls) { control in
                     let isOn = entry.states[control.statusKey]
                     Button(intent: ToggleWidgetLightIntent(kind: control.kind, name: control.name)) {
-                        HStack(spacing: 6) {
-                            Image(systemName: control.symbol)
-                                .font(.system(size: 15, weight: .semibold))
-                                .foregroundStyle(isOn == true ? HEMMAWidgetStyle.amber : HEMMAWidgetStyle.muted)
-                                .frame(width: 27, height: 27)
-                                .background((isOn == true ? HEMMAWidgetStyle.amber : HEMMAWidgetStyle.muted).opacity(0.13),
-                                            in: RoundedRectangle(cornerRadius: 8))
-                            VStack(alignment: .leading, spacing: 3) {
+                        VStack(alignment: .leading, spacing: 7) {
+                            HStack(spacing: 8) {
+                                Image(systemName: control.symbol)
+                                    .font(.system(size: 15, weight: .semibold))
+                                    .foregroundStyle(isOn == true ? HEMMAWidgetStyle.amber : HEMMAWidgetStyle.muted)
+                                    .frame(width: 29, height: 29)
+                                    .background((isOn == true ? HEMMAWidgetStyle.amber : HEMMAWidgetStyle.muted).opacity(0.14),
+                                                in: RoundedRectangle(cornerRadius: 9))
                                 Text(control.title)
                                     .font(.system(size: 13, weight: .bold))
                                     .foregroundStyle(.white)
                                     .lineLimit(1)
-                                Text(control.subtitle)
-                                    .font(.system(size: 10, weight: .medium))
-                                    .foregroundStyle(HEMMAWidgetStyle.secondary)
-                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.8)
+                                Spacer(minLength: 0)
                             }
-                            Spacer(minLength: 3)
-                            HStack(spacing: 4) {
+
+                            HStack(spacing: 6) {
                                 Circle()
-                                    .fill(isOn == true ? HEMMAWidgetStyle.amber : HEMMAWidgetStyle.secondary.opacity(isOn == false ? 0.9 : 0.55))
+                                    .fill(isOn == true ? HEMMAWidgetStyle.amber : (isOn == false ? HEMMAWidgetStyle.secondary : HEMMAWidgetStyle.muted))
                                     .frame(width: 7, height: 7)
-                                Text(isOn == true ? "TÄND" : (isOn == false ? "SLÄCKT" : "OKÄND"))
-                                    .font(.system(size: 8, weight: .heavy))
+                                Text(isOn == true ? "TÄND" : (isOn == false ? "SLÄCKT" : "STATUS SAKNAS"))
+                                    .font(.system(size: 9, weight: .heavy))
+                                    .tracking(0.5)
                                     .foregroundStyle(isOn == true ? HEMMAWidgetStyle.amber : HEMMAWidgetStyle.secondary)
                                     .lineLimit(1)
-                                    .fixedSize(horizontal: true, vertical: false)
+                                Spacer(minLength: 0)
+                                Image(systemName: "power")
+                                    .font(.system(size: 10, weight: .bold))
+                                    .foregroundStyle(HEMMAWidgetStyle.secondary)
                             }
-                            .padding(.horizontal, 7)
+                            .padding(.horizontal, 9)
                             .padding(.vertical, 6)
-                            .background(isOn == true ? HEMMAWidgetStyle.amber.opacity(0.16) : .white.opacity(0.055),
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(isOn == true ? HEMMAWidgetStyle.amber.opacity(0.13) : .white.opacity(0.055),
                                         in: Capsule())
-                            .overlay {
-                                Capsule().strokeBorder(isOn == true ? HEMMAWidgetStyle.amber.opacity(0.35) : .white.opacity(0.10), lineWidth: 0.8)
-                            }
                         }
-                        .padding(.horizontal, 10)
-                        .frame(maxWidth: .infinity, minHeight: 58, maxHeight: 58)
+                        .padding(10)
+                        .frame(maxWidth: .infinity, minHeight: 66, maxHeight: 66)
                         .background(.white.opacity(isOn == true ? 0.085 : 0.045),
-                                    in: RoundedRectangle(cornerRadius: 12))
+                                    in: RoundedRectangle(cornerRadius: 13))
                         .overlay {
-                            RoundedRectangle(cornerRadius: 12)
-                                .strokeBorder((isOn == true ? HEMMAWidgetStyle.amber : .white).opacity(isOn == true ? 0.28 : 0.07),
+                            RoundedRectangle(cornerRadius: 13)
+                                .strokeBorder((isOn == true ? HEMMAWidgetStyle.amber : .white).opacity(isOn == true ? 0.30 : 0.08),
                                               lineWidth: 1)
                         }
                     }
