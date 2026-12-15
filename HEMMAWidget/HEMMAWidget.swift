@@ -83,7 +83,7 @@ private struct HEMMALightingWidgetView: View {
             .map { name in
                 LightingShortcut(title: name, subtitle: "Favoritrum", symbol: "star.fill", kind: "room", name: name)
             }
-        let capacity = family == .systemLarge ? 9 : 6
+        let capacity = family == .systemLarge ? 8 : 4
         let favoriteCapacity = max(0, capacity - devices.count)
         return Array(devices.prefix(capacity)) + Array(favorites.prefix(favoriteCapacity))
     }
@@ -105,7 +105,7 @@ private struct HEMMALightingWidgetView: View {
             }
             .frame(height: 13)
 
-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 9), GridItem(.flexible(), spacing: 9)], spacing: 9) {
                 ForEach(controls) { control in
                     let isOn = entry.states[control.statusKey]
                     Button(intent: ToggleWidgetLightIntent(kind: control.kind, name: control.name)) {
@@ -116,24 +116,29 @@ private struct HEMMALightingWidgetView: View {
                                 .frame(width: 23, height: 23)
                                 .background((isOn == true ? HEMMAWidgetStyle.amber : HEMMAWidgetStyle.muted).opacity(0.13),
                                             in: RoundedRectangle(cornerRadius: 8))
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: 3) {
                                 Text(control.title)
-                                    .font(.system(size: 11, weight: .semibold))
+                                    .font(.system(size: 12, weight: .semibold))
                                     .foregroundStyle(.white)
                                     .lineLimit(1)
                                 Text(control.subtitle)
-                                    .font(.system(size: 8, weight: .medium))
+                                    .font(.system(size: 9, weight: .medium))
                                     .foregroundStyle(HEMMAWidgetStyle.secondary)
                                     .lineLimit(1)
                             }
-                            Spacer(minLength: 0)
-                            Circle()
-                                .fill(isOn == true ? HEMMAWidgetStyle.amber : HEMMAWidgetStyle.muted.opacity(0.65))
-                                .frame(width: 6, height: 6)
-                                .shadow(color: isOn == true ? HEMMAWidgetStyle.amber.opacity(0.8) : .clear, radius: 4)
+                            Spacer(minLength: 2)
+                            VStack(spacing: 3) {
+                                Circle()
+                                    .fill(isOn == true ? HEMMAWidgetStyle.amber : HEMMAWidgetStyle.muted.opacity(isOn == false ? 0.75 : 0.35))
+                                    .frame(width: 8, height: 8)
+                                    .shadow(color: isOn == true ? HEMMAWidgetStyle.amber.opacity(0.8) : .clear, radius: 4)
+                                Text(isOn == true ? "TÄND" : (isOn == false ? "SLÄCKT" : "—"))
+                                    .font(.system(size: 7, weight: .heavy))
+                                    .foregroundStyle(isOn == true ? HEMMAWidgetStyle.amber : HEMMAWidgetStyle.secondary)
+                            }
                         }
-                        .padding(.horizontal, 7)
-                        .frame(maxWidth: .infinity, minHeight: 42, maxHeight: 42)
+                        .padding(.horizontal, 10)
+                        .frame(maxWidth: .infinity, minHeight: 54, maxHeight: 54)
                         .background(.white.opacity(isOn == true ? 0.085 : 0.045),
                                     in: RoundedRectangle(cornerRadius: 12))
                         .overlay {
@@ -152,8 +157,8 @@ private struct HEMMALightingWidgetView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .padding(.horizontal, 9)
-        .padding(.vertical, 7)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
     }
 }
 
